@@ -1,26 +1,23 @@
 #!/usr/bin/env bash
+# Kubernetes. Sourced by kwt5h13ld.sh
 run_container_k8s() {
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  KUBERNETES CLUSTER SECURITY ASSESSMENT"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    title "Kubernetes"
 
     if ! check_dependency "kubectl"; then
-        log ERROR "kubectl not installed or cluster not accessible"
+        log ERROR "kubectl is not installed"
         return 1
     fi
+    kubectl version --request-timeout=5s &>/dev/null || { log ERROR "The cluster does not answer, or kubectl is not signed in to it"; return 1; }
 
-    local total=0 passed=0 failed=0
+    local passed=0 failed=0
 
     # Cluster info
     log INFO "Cluster info:"
     kubectl cluster-info 2>/dev/null | head -5 | while read -r line; do echo -e "    ${line}"; done
 
     # Pods running as root
-    ((total++))
     local root_pods
-    root_pods=$(kubectl get pods --all-namespaces -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}: {.spec.securityContext.runAsNonRoot}{"\n"}{end}' 2>/dev/null | grep -c "false\|:$" || echo "0")
+    root_pods=$(kubectl get pods --all-namespaces -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}: {.spec.securityContext.runAsNonRoot}{"\n"}{end}' 2>/dev/null | grep -c "false\|:$" || true)
     if [[ ${root_pods} -eq 0 ]]; then
         log SUCCESS "No pods running as root"
         ((passed++))
@@ -30,9 +27,8 @@ run_container_k8s() {
     fi
 
     # Privileged pods
-    ((total++))
     local priv_pods
-    priv_pods=$(kubectl get pods --all-namespaces -o jsonpath='{range .items[*]}{range .spec.containers[*]}{.securityContext.privileged}{"\n"}{end}{end}' 2>/dev/null | grep -c "true" || echo "0")
+    priv_pods=$(kubectl get pods --all-namespaces -o jsonpath='{range .items[*]}{range .spec.containers[*]}{.securityContext.privileged}{"\n"}{end}{end}' 2>/dev/null | grep -c "true" || true)
     if [[ ${priv_pods} -eq 0 ]]; then
         log SUCCESS "No privileged pods"
         ((passed++))
@@ -42,19 +38,17 @@ run_container_k8s() {
     fi
 
     # Network policies
-    ((total++))
     local netpol_count
     netpol_count=$(kubectl get networkpolicies --all-namespaces --no-headers 2>/dev/null | wc -l)
     if [[ ${netpol_count} -gt 0 ]]; then
         log SUCCESS "Network policies configured: ${netpol_count}"
         ((passed++))
     else
-        log WARNING "No network policies — all pod traffic is unrestricted"
+        log WARNING "No network policies, all pod traffic is unrestricted"
         ((failed++))
     fi
 
     # RBAC check
-    ((total++))
     local cluster_admin_bindings
     cluster_admin_bindings=$(kubectl get clusterrolebindings -o jsonpath='{range .items[?(@.roleRef.name=="cluster-admin")]}{.subjects[*].name}{"\n"}{end}' 2>/dev/null | wc -l)
     log INFO "cluster-admin bindings: ${cluster_admin_bindings}"
@@ -66,8 +60,5 @@ run_container_k8s() {
         ((failed++))
     fi
 
-    echo ""
-    local score=0; [[ ${total} -gt 0 ]] && score=$(( (passed * 100) / total ))
-    log INFO "K8s Security Score: ${score}% | Pass: ${passed}/${total}"
-    echo ""
+    summary "${passed}" "${failed}"
 }

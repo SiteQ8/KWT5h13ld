@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
+# Audit log. Sourced by kwt5h13ld.sh
 run_log_audit() {
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  AUDITD LOG REVIEW"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    title "Audit log"
 
     if ! check_dependency "ausearch" && ! [[ -f /var/log/audit/audit.log ]]; then
         log WARNING "auditd is not installed or not running"
@@ -35,6 +32,5 @@ run_log_audit() {
         log WARNING "Audit log file not found at ${audit_log}"
     fi
 
-    log SUCCESS "Audit review finished"
     echo ""
 }

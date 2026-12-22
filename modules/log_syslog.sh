@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
+# System log. Sourced by kwt5h13ld.sh
 run_log_syslog() {
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  SYSLOG ANOMALY & PATTERN DETECTION"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    title "System log"
     local syslog="/var/log/syslog"
     [[ ! -f "${syslog}" ]] && syslog="/var/log/messages"
     [[ ! -f "${syslog}" ]] && { log ERROR "Syslog not found"; return 1; }
@@ -13,9 +10,9 @@ run_log_syslog() {
     
     # Error/critical counts
     local errors warnings criticals
-    errors=$(grep -ci "error" "${syslog}" 2>/dev/null || echo "0")
-    warnings=$(grep -ci "warning\|warn" "${syslog}" 2>/dev/null || echo "0")
-    criticals=$(grep -ci "critical\|emergency\|alert" "${syslog}" 2>/dev/null || echo "0")
+    errors=$(grep -ci "error" "${syslog}" 2>/dev/null || true)
+    warnings=$(grep -ci "warning\|warn" "${syslog}" 2>/dev/null || true)
+    criticals=$(grep -ci "critical\|emergency\|alert" "${syslog}" 2>/dev/null || true)
     
     log INFO "Error entries: ${errors}"
     log INFO "Warning entries: ${warnings}"
@@ -23,19 +20,18 @@ run_log_syslog() {
 
     # Disk space warnings
     local disk_warns
-    disk_warns=$(grep -ci "No space\|disk full\|ENOSPC" "${syslog}" 2>/dev/null || echo "0")
+    disk_warns=$(grep -ci "No space\|disk full\|ENOSPC" "${syslog}" 2>/dev/null || true)
     [[ ${disk_warns} -gt 0 ]] && log WARNING "Disk space issues detected: ${disk_warns}"
 
     # OOM killer
     local oom
-    oom=$(grep -ci "Out of memory\|oom-kill" "${syslog}" 2>/dev/null || echo "0")
+    oom=$(grep -ci "Out of memory\|oom-kill" "${syslog}" 2>/dev/null || true)
     [[ ${oom} -gt 0 ]] && log WARNING "OOM killer events: ${oom}"
 
     # Segfaults
     local segfaults
-    segfaults=$(grep -ci "segfault" "${syslog}" 2>/dev/null || echo "0")
+    segfaults=$(grep -ci "segfault" "${syslog}" 2>/dev/null || true)
     [[ ${segfaults} -gt 0 ]] && log WARNING "Segfault events: ${segfaults}"
 
-    log SUCCESS "Syslog analysis finished"
     echo ""
 }

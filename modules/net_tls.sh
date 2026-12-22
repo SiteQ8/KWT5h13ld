@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
-# KWT5H13LD Module: TLS/SSL Certificate & Cipher Audit
+# TLS of a server. Sourced by kwt5h13ld.sh
 
 run_net_tls() {
-    local report_file="${REPORTS_DIR}/net_tls_${TIMESTAMP}.${OUTPUT_FORMAT:-txt}"
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  TLS/SSL CERTIFICATE & CIPHER AUDIT"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    title "TLS of a server"
 
     local target="${TARGET:-localhost}"
     local port=443
     [[ "${target}" == *:* ]] && port="${target##*:}" && target="${target%%:*}"
-    local total=0 passed=0 failed=0
+    local passed=0 failed=0
 
     if ! check_dependency "openssl"; then
         log ERROR "OpenSSL not available"
@@ -30,7 +25,6 @@ run_net_tls() {
     fi
 
     # Certificate expiry
-    ((total++))
     local expiry
     expiry=$(echo "${cert_info}" | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
     if [[ -n "${expiry}" ]]; then
@@ -43,16 +37,15 @@ run_net_tls() {
             log SUCCESS "Certificate expires in ${days_left} days (${expiry})"
             ((passed++))
         elif [[ ${days_left} -gt 0 ]]; then
-            log WARNING "Certificate expires in ${days_left} days — renew soon!"
+            log WARNING "Certificate expires in ${days_left} days, so renew it soon"
             ((failed++))
         else
-            log ERROR "Certificate EXPIRED ${days_left} days ago"
+            log WARNING "The certificate expired $(( -days_left )) days ago"
             ((failed++))
         fi
     fi
 
     # Key size
-    ((total++))
     local key_size
     key_size=$(echo "${cert_info}" | openssl x509 -noout -text 2>/dev/null | grep "Public-Key:" | grep -oP '\d+')
     if [[ -n "${key_size}" && "${key_size}" -ge 2048 ]]; then
@@ -63,46 +56,35 @@ run_net_tls() {
         ((failed++))
     fi
 
-    # Protocol support
-    for proto in ssl3 tls1 tls1_1 tls1_2 tls1_3; do
-        ((total++))
-        local proto_flag="-${proto}"
-        local result
-        result=$(echo | openssl s_client -connect "${target}:${port}" "${proto_flag}" -servername "${target}" 2>&1)
-        if echo "${result}" | grep -q "Protocol.*:.*TLSv\|Protocol.*:.*SSLv"; then
-            local proto_name
-            proto_name=$(echo "${result}" | grep "Protocol" | awk '{print $NF}')
-            case "${proto}" in
-                ssl3|tls1|tls1_1)
-                    log WARNING "Insecure protocol supported: ${proto_name}"
-                    ((failed++)) ;;
-                tls1_2|tls1_3)
-                    log SUCCESS "Secure protocol supported: ${proto_name}"
-                    ((passed++)) ;;
-            esac
+    # Protocol versions. The local openssl may be too new to speak the old ones, and then it says so
+    local entry proto name answer legacy
+    for entry in "ssl3|SSL 3.0" "tls1|TLS 1.0" "tls1_1|TLS 1.1" "tls1_2|TLS 1.2" "tls1_3|TLS 1.3"; do
+        IFS='|' read -r proto name <<< "${entry}"
+        legacy=(); [[ "${proto}" == tls1_[23] ]] || legacy=(-cipher 'DEFAULT:@SECLEVEL=0')
+        answer=$(echo | openssl s_client -connect "${target}:${port}" -servername "${target}" "-${proto}" "${legacy[@]}" 2>&1)
+        if grep -qiE "unknown option|no protocols available|null ssl method" <<< "${answer}"; then
+            log INFO "${name} cannot be tried with the openssl of this machine"
+        elif grep -q "Cipher is [A-Z0-9]" <<< "${answer}"; then
+            if [[ "${proto}" == tls1_[23] ]]; then
+                log SUCCESS "The server speaks ${name}"; ((passed++))
+            else
+                log WARNING "The server still accepts ${name}"; ((failed++))
+            fi
+        elif [[ "${proto}" == tls1_[23] ]]; then
+            log WARNING "The server does not speak ${name}"; ((failed++))
         else
-            case "${proto}" in
-                ssl3|tls1|tls1_1) log SUCCESS "Insecure protocol ${proto} is disabled"; ((passed++)) ;;
-                tls1_2|tls1_3) log WARNING "Secure protocol ${proto} not supported"; ((failed++)) ;;
-            esac
+            log SUCCESS "The server refuses ${name}"; ((passed++))
         fi
     done
 
-    # Cipher strength check
-    ((total++))
-    local weak_ciphers
-    weak_ciphers=$(echo | openssl s_client -connect "${target}:${port}" -cipher 'NULL:EXPORT:LOW:DES:RC4:MD5:PSK:SRP:CAMELLIA' 2>&1 | grep -c "Cipher.*:" || echo "0")
-    if [[ "${weak_ciphers}" -eq 0 ]]; then
-        log SUCCESS "No weak ciphers accepted"
-        ((passed++))
-    else
-        log WARNING "Weak ciphers may be accepted"
+    # Old and broken ciphers, tried over TLS 1.2 because 1.3 has none
+    if echo | openssl s_client -connect "${target}:${port}" -servername "${target}" -tls1_2 -cipher 'NULL:EXPORT:LOW:DES:RC4:MD5:@SECLEVEL=0' 2>/dev/null | grep -q "Cipher is [A-Z0-9]"; then
+        log WARNING "The server accepts a weak cipher"
         ((failed++))
+    else
+        log SUCCESS "The server refuses the weak ciphers"
+        ((passed++))
     fi
 
-    echo ""
-    local score=0; [[ ${total} -gt 0 ]] && score=$(( (passed * 100) / total ))
-    log INFO "Total: ${total} | Pass: ${passed} | Fail: ${failed} | Score: ${score}%"
-    echo ""
-    { echo "KWT5H13LD TLS Audit Report"; echo "Generated: $(date)"; echo "Target: ${target}:${port}"; echo "Total: ${total} | Pass: ${passed} | Fail: ${failed}"; } > "${report_file}"
+    summary "${passed}" "${failed}"
 }

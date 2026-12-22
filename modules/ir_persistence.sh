@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
+# What starts by itself. Sourced by kwt5h13ld.sh
 run_ir_persistence() {
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  PERSISTENCE MECHANISM DETECTION"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
-    local total=0 found=0
+    title "What starts by itself"
+    local found=0
 
     # Cron jobs
     log INFO "Scanning cron jobs..."
-    ((total++))
     for crondir in /etc/cron.d /etc/cron.daily /etc/cron.hourly /etc/cron.weekly /etc/cron.monthly /var/spool/cron/crontabs; do
         if [[ -d "${crondir}" ]]; then
             local count
@@ -20,7 +16,6 @@ run_ir_persistence() {
 
     # Systemd services (user-created)
     log INFO "Scanning user-created systemd services..."
-    ((total++))
     local user_services
     user_services=$(find /etc/systemd/system -maxdepth 1 -name "*.service" -newer /etc/os-release 2>/dev/null)
     if [[ -n "${user_services}" ]]; then
@@ -33,14 +28,12 @@ run_ir_persistence() {
 
     # init.d scripts
     log INFO "Scanning init.d scripts..."
-    ((total++))
     local initd_count
     initd_count=$(ls /etc/init.d/ 2>/dev/null | wc -l)
     log INFO "  /etc/init.d entries: ${initd_count}"
 
     # Shell profile backdoors
     log INFO "Checking shell profiles for suspicious entries..."
-    ((total++))
     local profile_files=("/etc/profile" "/etc/bash.bashrc" "$HOME/.bashrc" "$HOME/.profile" "$HOME/.bash_profile")
     for pf in "${profile_files[@]}"; do
         if [[ -f "${pf}" ]]; then
@@ -54,7 +47,6 @@ run_ir_persistence() {
 
     # SSH authorized keys
     log INFO "Scanning SSH authorized_keys..."
-    ((total++))
     find /home /root -name "authorized_keys" 2>/dev/null | while read -r ak; do
         local key_count
         key_count=$(wc -l < "${ak}" 2>/dev/null)
@@ -64,7 +56,6 @@ run_ir_persistence() {
 
     # /etc/rc.local
     log INFO "Checking rc.local..."
-    ((total++))
     if [[ -f /etc/rc.local ]] && [[ -x /etc/rc.local ]]; then
         local rc_lines
         rc_lines=$(grep -v "^#\|^$\|^exit" /etc/rc.local 2>/dev/null | wc -l)
@@ -75,7 +66,6 @@ run_ir_persistence() {
 
     # LD_PRELOAD
     log INFO "Checking for LD_PRELOAD persistence..."
-    ((total++))
     if [[ -f /etc/ld.so.preload ]] && [[ -s /etc/ld.so.preload ]]; then
         log WARNING "LD_PRELOAD file has entries (possible rootkit)"
         ((found++))
@@ -84,6 +74,6 @@ run_ir_persistence() {
     fi
 
     echo ""
-    log INFO "Persistence checks complete. Suspicious findings: ${found}"
+    if [[ ${found} -eq 0 ]]; then echo "Nothing suspicious was found."; else echo "${found} to look at."; fi
     echo ""
 }

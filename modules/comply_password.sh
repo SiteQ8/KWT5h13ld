@@ -1,33 +1,33 @@
 #!/usr/bin/env bash
+# Password policy. Sourced by kwt5h13ld.sh
 run_comply_password() {
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  PASSWORD POLICY AUDIT"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
-    local total=0 passed=0 failed=0
+    title "Password policy"
+    local passed=0 failed=0
 
     # login.defs checks
     local defs="/etc/login.defs"
     if [[ -f "${defs}" ]]; then
-        local params=("PASS_MAX_DAYS:90:Max password age" "PASS_MIN_DAYS:1:Min password age" "PASS_MIN_LEN:8:Min password length" "PASS_WARN_AGE:14:Password warning days")
+        # setting | le or ge | value | what it is
+        local params=("PASS_MAX_DAYS|le|365|Longest age of a password, in days" "PASS_MIN_DAYS|ge|1|Shortest age of a password, in days" "PASS_MIN_LEN|ge|8|Shortest length of a password" "PASS_WARN_AGE|ge|7|Days of warning before it expires")
+        local check param op wanted desc actual word
         for check in "${params[@]}"; do
-            IFS=':' read -r param expected desc <<< "${check}"
-            ((total++))
-            local actual
-            actual=$(grep "^${param}" "${defs}" 2>/dev/null | awk '{print $2}')
-            if [[ -n "${actual}" ]]; then
-                log INFO "  ${desc}: ${actual} (recommended ≤${expected})"
+            IFS='|' read -r param op wanted desc <<< "${check}"
+            actual=$(awk -v p="${param}" '$1 == p {print $2; exit}' "${defs}" 2>/dev/null)
+            [[ "${op}" == "le" ]] && word="at most" || word="at least"
+            if [[ -z "${actual}" ]]; then
+                log WARNING "${desc}: not set"
+                ((failed++))
+            elif [[ "${op}" == "le" && "${actual}" -le "${wanted}" ]] || [[ "${op}" == "ge" && "${actual}" -ge "${wanted}" ]]; then
+                log SUCCESS "${desc}: ${actual}"
                 ((passed++))
             else
-                log WARNING "  ${desc}: not configured"
+                log WARNING "${desc}: ${actual}, should be ${word} ${wanted}"
                 ((failed++))
             fi
         done
     fi
 
     # PAM password quality
-    ((total++))
     if [[ -f /etc/pam.d/common-password ]] || [[ -f /etc/pam.d/system-auth ]]; then
         local pam_file="/etc/pam.d/common-password"
         [[ ! -f "${pam_file}" ]] && pam_file="/etc/pam.d/system-auth"
@@ -41,7 +41,6 @@ run_comply_password() {
     fi
 
     # Account lockout
-    ((total++))
     if grep -rq "pam_tally2\|pam_faillock" /etc/pam.d/ 2>/dev/null; then
         log SUCCESS "  Account lockout policy configured"
         ((passed++))
@@ -51,7 +50,6 @@ run_comply_password() {
     fi
 
     # Empty passwords
-    ((total++))
     local empty
     empty=$(awk -F: '($2 == "") {print $1}' /etc/shadow 2>/dev/null | wc -l)
     if [[ ${empty} -eq 0 ]]; then
@@ -62,8 +60,5 @@ run_comply_password() {
         ((failed++))
     fi
 
-    echo ""
-    local score=0; [[ ${total} -gt 0 ]] && score=$(( (passed * 100) / total ))
-    log INFO "Password Policy Score: ${score}% | Pass: ${passed}/${total}"
-    echo ""
+    summary "${passed}" "${failed}"
 }

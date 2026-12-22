@@ -1,25 +1,19 @@
 #!/usr/bin/env bash
-# KWT5H13LD Module: DNS Security Assessment
+# DNS of a domain. Sourced by kwt5h13ld.sh
 
 run_net_dns() {
-    local report_file="${REPORTS_DIR}/net_dns_${TIMESTAMP}.${OUTPUT_FORMAT:-txt}"
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  DNS SECURITY ASSESSMENT"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    title "DNS of a domain"
 
     local target="${TARGET:-$(hostname -d 2>/dev/null || echo 'localhost')}"
-    local total=0 passed=0 failed=0
+    local passed=0 failed=0
 
     if ! check_dependency "dig"; then
-        log ERROR "dig not available — install dnsutils/bind-utils"
+        log ERROR "dig not available, install dnsutils/bind-utils"
         return 1
     fi
 
     # Check DNS resolution
     log INFO "Testing DNS resolution for ${target}..."
-    ((total++))
     if dig +short "${target}" A 2>/dev/null | grep -q '.'; then
         log SUCCESS "DNS resolution working for ${target}"
         ((passed++))
@@ -30,7 +24,6 @@ run_net_dns() {
 
     # DNSSEC validation
     log INFO "Checking DNSSEC..."
-    ((total++))
     local dnssec
     dnssec=$(dig +dnssec +short "${target}" 2>/dev/null)
     local rrsig
@@ -45,7 +38,6 @@ run_net_dns() {
 
     # Zone transfer test
     log INFO "Testing for zone transfer vulnerability..."
-    ((total++))
     local ns_servers
     ns_servers=$(dig +short NS "${target}" 2>/dev/null)
     local zone_xfer_ok=true
@@ -66,20 +58,18 @@ run_net_dns() {
 
     # SPF record
     log INFO "Checking SPF record..."
-    ((total++))
     local spf
     spf=$(dig +short TXT "${target}" 2>/dev/null | grep "v=spf1")
     if [[ -n "${spf}" ]]; then
         log SUCCESS "SPF record found"
         ((passed++))
     else
-        log WARNING "No SPF record — email spoofing risk"
+        log WARNING "No SPF record, email spoofing risk"
         ((failed++))
     fi
 
     # DMARC record
     log INFO "Checking DMARC record..."
-    ((total++))
     local dmarc
     dmarc=$(dig +short TXT "_dmarc.${target}" 2>/dev/null | grep "v=DMARC1")
     if [[ -n "${dmarc}" ]]; then
@@ -92,20 +82,15 @@ run_net_dns() {
 
     # CAA record
     log INFO "Checking CAA record..."
-    ((total++))
     local caa
     caa=$(dig +short CAA "${target}" 2>/dev/null)
     if [[ -n "${caa}" ]]; then
         log SUCCESS "CAA record found"
         ((passed++))
     else
-        log WARNING "No CAA record — any CA can issue certificates"
+        log WARNING "No CAA record, any CA can issue certificates"
         ((failed++))
     fi
 
-    echo ""
-    local score=0; [[ ${total} -gt 0 ]] && score=$(( (passed * 100) / total ))
-    log INFO "Total: ${total} | Pass: ${passed} | Fail: ${failed} | Score: ${score}%"
-    echo ""
-    { echo "KWT5H13LD DNS Audit Report"; echo "Generated: $(date)"; echo "Total: ${total} | Pass: ${passed} | Fail: ${failed}"; } > "${report_file}"
+    summary "${passed}" "${failed}"
 }

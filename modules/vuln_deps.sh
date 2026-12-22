@@ -1,21 +1,15 @@
 #!/usr/bin/env bash
-# KWT5H13LD Module: Dependency & Package Vulnerability Audit
+# Outdated packages. Sourced by kwt5h13ld.sh
 
 run_vuln_deps() {
-    local report_file="${REPORTS_DIR}/vuln_deps_${TIMESTAMP}.${OUTPUT_FORMAT:-txt}"
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  DEPENDENCY & PACKAGE VULNERABILITY AUDIT"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    title "Outdated packages"
 
-    local total=0 passed=0 failed=0
+    local passed=0 failed=0
 
     # System packages
     log INFO "Checking system package vulnerabilities..."
     if check_dependency "apt"; then
-        ((total++))
-        apt list --installed 2>/dev/null | wc -l | xargs -I{} log INFO "Installed packages: {}"
+        log INFO "Installed packages: $(dpkg -l 2>/dev/null | grep -c '^ii')"
         local upgradable
         upgradable=$(apt list --upgradable 2>/dev/null | tail -n +2 | wc -l)
         if [[ ${upgradable} -eq 0 ]]; then
@@ -34,7 +28,6 @@ run_vuln_deps() {
         for pkg_lock in ${npm_dirs}; do
             local dir
             dir=$(dirname "${pkg_lock}")
-            ((total++))
             log INFO "Running npm audit in ${dir}..."
             local audit_result
             audit_result=$(cd "${dir}" && npm audit --json 2>/dev/null | jq -r '.metadata.vulnerabilities.high // 0, .metadata.vulnerabilities.critical // 0' 2>/dev/null)
@@ -53,7 +46,6 @@ run_vuln_deps() {
 
     # Python pip audit
     if check_dependency "pip"; then
-        ((total++))
         if check_dependency "pip-audit"; then
             log INFO "Running pip-audit..."
             local pip_vulns
@@ -66,13 +58,9 @@ run_vuln_deps() {
                 ((failed++))
             fi
         else
-            log INFO "pip-audit not installed — install with: pip install pip-audit"
+            log INFO "pip-audit not installed, install with: pip install pip-audit"
         fi
     fi
 
-    echo ""
-    local score=0; [[ ${total} -gt 0 ]] && score=$(( (passed * 100) / total ))
-    log INFO "Total: ${total} | Pass: ${passed} | Fail: ${failed} | Score: ${score}%"
-    echo ""
-    { echo "KWT5H13LD Dependency Audit Report"; echo "Generated: $(date)"; echo "Total: ${total} | Pass: ${passed} | Fail: ${failed}"; } > "${report_file}"
+    summary "${passed}" "${failed}"
 }

@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
+# Snapshot of the system. Sourced by kwt5h13ld.sh
 run_ir_snapshot() {
-    local report_file="${REPORTS_DIR}/ir_snapshot_${TIMESTAMP}.${OUTPUT_FORMAT:-txt}"
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  SYSTEM STATE SNAPSHOT (FORENSIC BASELINE)"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    local report_file="${OUTPUT_FILE:-${REPORTS_DIR}/ir_snapshot_${TIMESTAMP}.txt}"
+    title "Snapshot of the system"
 
     {
         echo "=== KWT5H13LD SYSTEM SNAPSHOT ==="
@@ -52,8 +49,9 @@ run_ir_snapshot() {
         echo "=== ENVIRONMENT ==="
         env 2>/dev/null
     } > "${report_file}" 2>&1
+    chmod 600 "${report_file}"
 
-    log SUCCESS "Snapshot saved: ${report_file}"
-    log INFO "File size: $(du -h "${report_file}" | awk '{print $1}')"
+    log WARNING "The snapshot holds the environment variables, which can carry passwords and keys. Keep it safe"
     echo ""
+    echo "Report: ${report_file}"
 }

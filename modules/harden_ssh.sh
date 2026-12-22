@@ -1,56 +1,57 @@
 #!/usr/bin/env bash
-# ╔══════════════════════════════════════════════════════════════╗
-# ║  KWT5H13LD Module: SSH Configuration Security Audit         ║
-# ╚══════════════════════════════════════════════════════════════╝
+# SSH server. Sourced by kwt5h13ld.sh
 
 run_harden_ssh() {
-    local report_file="${REPORTS_DIR}/harden_ssh_${TIMESTAMP}.${OUTPUT_FORMAT:-txt}"
     local sshd_config="/etc/ssh/sshd_config"
     
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  SSH CONFIGURATION SECURITY AUDIT"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    title "SSH server"
 
-    local total=0 passed=0 failed=0
+    local passed=0 failed=0
 
     if [[ ! -f "${sshd_config}" ]]; then
         log ERROR "SSH config not found at ${sshd_config}"
         return 1
     fi
 
+    # what the server really uses, defaults included. Only root can ask for it, so the file is the second choice
+    local effective
+    effective="$(sshd -T 2>/dev/null || true)"
+    [[ -n "${effective}" ]] || log INFO "Read from ${sshd_config}. As root the defaults of the server are read as well"
+
+    # wanted is one value, two with a bar between them, or max:N for a number from 1 to N
     check_ssh_param() {
-        local param="$1" expected="$2" desc="$3"
-        ((total++))
-        local actual
-        actual=$(grep -i "^${param}" "${sshd_config}" 2>/dev/null | awk '{print $2}' | head -1)
-        if [[ "${actual,,}" == "${expected,,}" ]]; then
-            log SUCCESS "  ${desc}: ${actual}"
+        local param="$1" wanted="$2" desc="$3" actual ok=1
+        actual=$( { [[ -n "${effective}" ]] && echo "${effective}" || cat "${sshd_config}"; } | awk -v p="${param,,}" 'tolower($1) == p {print tolower($2); exit}')
+        if [[ "${wanted}" == max:* ]]; then
+            [[ "${actual}" =~ ^[0-9]+$ && "${actual}" -ge 1 && "${actual}" -le "${wanted#max:}" ]] && ok=0
+        elif [[ -n "${actual}" && "|${wanted}|" == *"|${actual}|"* ]]; then
+            ok=0
+        fi
+        if [[ ${ok} -eq 0 ]]; then
+            log SUCCESS "${desc} (${param} ${actual})"
             ((passed++))
         else
-            log WARNING "  ${desc}: ${actual:-not set} (recommended: ${expected})"
+            wanted="${wanted/max:/at most }"
+            log WARNING "${desc}: ${param} is ${actual:-not in the file}, should be ${wanted//|/ or }"
             ((failed++))
         fi
     }
 
-    check_ssh_param "Protocol" "2" "SSH Protocol version"
-    check_ssh_param "PermitRootLogin" "no" "Root login disabled"
-    check_ssh_param "PasswordAuthentication" "no" "Password auth disabled"
-    check_ssh_param "PermitEmptyPasswords" "no" "Empty passwords blocked"
-    check_ssh_param "X11Forwarding" "no" "X11 forwarding disabled"
-    check_ssh_param "MaxAuthTries" "4" "Max auth attempts limited"
-    check_ssh_param "ClientAliveInterval" "300" "Client alive interval set"
-    check_ssh_param "ClientAliveCountMax" "2" "Client alive count limited"
-    check_ssh_param "LoginGraceTime" "60" "Login grace time limited"
-    check_ssh_param "AllowAgentForwarding" "no" "Agent forwarding disabled"
-    check_ssh_param "AllowTcpForwarding" "no" "TCP forwarding disabled"
-    check_ssh_param "UsePAM" "yes" "PAM authentication enabled"
-    check_ssh_param "StrictModes" "yes" "Strict file modes enabled"
-    check_ssh_param "LogLevel" "VERBOSE" "Verbose logging enabled"
+    check_ssh_param "PermitRootLogin" "no" "Root cannot sign in"
+    check_ssh_param "PasswordAuthentication" "no" "Keys only, no passwords"
+    check_ssh_param "PermitEmptyPasswords" "no" "Empty passwords are refused"
+    check_ssh_param "X11Forwarding" "no" "X11 forwarding is off"
+    check_ssh_param "MaxAuthTries" "max:4" "Few tries for each connection"
+    check_ssh_param "ClientAliveInterval" "max:300" "Idle sessions are asked for a sign of life"
+    check_ssh_param "ClientAliveCountMax" "max:3" "Idle sessions are closed"
+    check_ssh_param "LoginGraceTime" "max:60" "Little time to sign in"
+    check_ssh_param "AllowAgentForwarding" "no" "Agent forwarding is off"
+    check_ssh_param "AllowTcpForwarding" "no" "TCP forwarding is off"
+    check_ssh_param "UsePAM" "yes" "PAM is used"
+    check_ssh_param "StrictModes" "yes" "File permissions are checked at sign in"
+    check_ssh_param "LogLevel" "verbose|info" "Sign ins are logged"
 
     # Check SSH key permissions
-    ((total++))
     local ssh_key_perms_ok=true
     for key_file in /etc/ssh/ssh_host_*_key; do
         if [[ -f "${key_file}" ]]; then
@@ -70,10 +71,9 @@ run_harden_ssh() {
     fi
 
     # Check for weak ciphers
-    ((total++))
     local weak_ciphers=("3des-cbc" "aes128-cbc" "aes192-cbc" "aes256-cbc" "blowfish-cbc" "cast128-cbc")
     local configured_ciphers
-    configured_ciphers=$(grep -i "^Ciphers" "${sshd_config}" 2>/dev/null | awk '{print $2}')
+    configured_ciphers=$( { [[ -n "${effective}" ]] && echo "${effective}" || cat "${sshd_config}"; } | awk 'tolower($1) == "ciphers" {print $2; exit}')
     local weak_found=false
     if [[ -n "${configured_ciphers}" ]]; then
         for wc in "${weak_ciphers[@]}"; do
@@ -92,9 +92,8 @@ run_harden_ssh() {
     fi
 
     # Check for weak MACs
-    ((total++))
     local configured_macs
-    configured_macs=$(grep -i "^MACs" "${sshd_config}" 2>/dev/null | awk '{print $2}')
+    configured_macs=$( { [[ -n "${effective}" ]] && echo "${effective}" || cat "${sshd_config}"; } | awk 'tolower($1) == "macs" {print $2; exit}')
     if [[ -n "${configured_macs}" ]]; then
         if echo "${configured_macs}" | grep -qi "md5\|sha1[^-]"; then
             log WARNING "  Weak MACs (MD5/SHA1) detected"
@@ -104,12 +103,11 @@ run_harden_ssh() {
             ((passed++))
         fi
     else
-        log INFO "  MACs not explicitly configured (using defaults)"
+        log SUCCESS "  MACs: the defaults of the server"
         ((passed++))
     fi
 
     # Check authorized_keys file permissions
-    ((total++))
     local auth_issues=0
     while IFS=: read -r user _ _ _ _ home _; do
         local ak="${home}/.ssh/authorized_keys"
@@ -129,18 +127,5 @@ run_harden_ssh() {
         ((failed++))
     fi
 
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  SSH AUDIT SUMMARY"
-    log INFO "═══════════════════════════════════════════════════════"
-    local score=0
-    [[ ${total} -gt 0 ]] && score=$(( (passed * 100) / total ))
-    log INFO "Total: ${total} | Pass: ${passed} | Fail: ${failed} | Score: ${score}%"
-    echo ""
-
-    {
-        echo "KWT5H13LD SSH Audit Report"
-        echo "Generated: $(date)"
-        echo "Total: ${total} | Pass: ${passed} | Fail: ${failed} | Score: ${score}%"
-    } > "${report_file}"
+    summary "${passed}" "${failed}"
 }

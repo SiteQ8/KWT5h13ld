@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
+# Processes. Sourced by kwt5h13ld.sh
 run_ir_processes() {
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  PROCESS ANALYSIS & ANOMALY DETECTION"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    title "Processes"
 
     # Processes with no associated binary
     log INFO "Checking for processes with deleted binaries..."
@@ -27,7 +24,7 @@ run_ir_processes() {
 
     # Processes running as root
     log INFO "Non-kernel root processes:"
-    ps aux 2>/dev/null | awk '$1=="root" && $11!~/^\[/' | wc -l | xargs -I{} log INFO "  Count: {}"
+    log INFO "  $(ps aux 2>/dev/null | awk '$1=="root" && $11!~/^\[/' | wc -l)"
 
     # Hidden processes check
     log INFO "Checking for hidden processes..."
@@ -37,7 +34,7 @@ run_ir_processes() {
     proc_count=$(ls -d /proc/[0-9]* 2>/dev/null | wc -l)
     local diff=$(( proc_count - ps_count ))
     if [[ ${diff} -gt 5 ]]; then
-        log WARNING "Process count discrepancy — ps: ${ps_count}, /proc: ${proc_count}"
+        log WARNING "Process count discrepancy, ps: ${ps_count}, /proc: ${proc_count}"
     else
         log SUCCESS "No hidden processes detected"
     fi
@@ -46,6 +43,5 @@ run_ir_processes() {
     log INFO "Processes with established network connections:"
     ss -tnp 2>/dev/null | grep ESTAB | awk '{print $NF}' | sort -u | head -15 | while read -r p; do echo -e "    ${p}"; done
 
-    log SUCCESS "Process analysis finished"
     echo ""
 }

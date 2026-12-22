@@ -1,17 +1,15 @@
 #!/usr/bin/env bash
+# Container images. Sourced by kwt5h13ld.sh
 run_container_images() {
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  CONTAINER IMAGE VULNERABILITY & CONFIG SCAN"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    title "Container images"
 
     if ! check_dependency "docker"; then
-        log ERROR "Docker not available"
+        log ERROR "Docker is not installed"
         return 1
     fi
+    docker info &>/dev/null || { log ERROR "Docker does not answer. Is it running, and may this user reach it?"; return 1; }
 
-    local total=0 passed=0 failed=0
+    local passed=0 failed=0
 
     # List images
     log INFO "Container images on system:"
@@ -20,26 +18,24 @@ run_container_images() {
     done
 
     # Check for latest tag
-    ((total++))
     local latest_count
-    latest_count=$(docker images --format '{{.Tag}}' 2>/dev/null | grep -c "^latest$" || echo "0")
+    latest_count=$(docker images --format '{{.Tag}}' 2>/dev/null | grep -c "^latest$" || true)
     if [[ ${latest_count} -eq 0 ]]; then
         log SUCCESS "No images using 'latest' tag"
         ((passed++))
     else
-        log WARNING "${latest_count} images use 'latest' tag — use specific versions"
+        log WARNING "${latest_count} images use 'latest' tag, use specific versions"
         ((failed++))
     fi
 
     # Dangling images
-    ((total++))
     local dangling
     dangling=$(docker images -f "dangling=true" -q 2>/dev/null | wc -l)
     if [[ ${dangling} -eq 0 ]]; then
         log SUCCESS "No dangling images"
         ((passed++))
     else
-        log WARNING "${dangling} dangling images — run docker image prune"
+        log WARNING "${dangling} dangling images, run docker image prune"
         ((failed++))
     fi
 
@@ -48,7 +44,6 @@ run_container_images() {
         log INFO ""
         log INFO "Scanning images with Trivy..."
         docker images --format '{{.Repository}}:{{.Tag}}' 2>/dev/null | grep -v "<none>" | head -10 | while read -r img; do
-            ((total++))
             log INFO "  Scanning ${img}..."
             trivy image --severity HIGH,CRITICAL --quiet "${img}" 2>/dev/null | tail -5 | while read -r line; do echo -e "    ${line}"; done
         done
@@ -56,7 +51,5 @@ run_container_images() {
         log INFO "Install Trivy for image vulnerability scanning"
     fi
 
-    echo ""
-    log INFO "Image scan finished. Pass: ${passed} | Fail: ${failed}"
-    echo ""
+    summary "${passed}" "${failed}"
 }

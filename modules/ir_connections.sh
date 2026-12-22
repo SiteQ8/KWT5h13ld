@@ -1,17 +1,14 @@
 #!/usr/bin/env bash
+# Connections. Sourced by kwt5h13ld.sh
 run_ir_connections() {
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  ACTIVE NETWORK CONNECTION INVESTIGATION"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    title "Connections"
 
     log INFO "Established connections:"
-    ss -tnp state established 2>/dev/null | column -t | while read -r line; do echo -e "    ${line}"; done
+    ss -tnp state established 2>/dev/null | table | while read -r line; do echo -e "    ${line}"; done
 
     log INFO ""
     log INFO "Listening services:"
-    ss -tlnp 2>/dev/null | column -t | while read -r line; do echo -e "    ${line}"; done
+    ss -tlnp 2>/dev/null | table | while read -r line; do echo -e "    ${line}"; done
 
     log INFO ""
     log INFO "Connection state summary:"
@@ -27,6 +24,5 @@ run_ir_connections() {
     log INFO "DNS server configuration:"
     cat /etc/resolv.conf 2>/dev/null | grep nameserver | while read -r line; do echo -e "    ${line}"; done
 
-    log SUCCESS "Connection investigation finished"
     echo ""
 }

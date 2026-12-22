@@ -1,26 +1,22 @@
 #!/usr/bin/env bash
+# Docker. Sourced by kwt5h13ld.sh
 run_container_docker() {
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  DOCKER SECURITY AUDIT (CIS DOCKER BENCHMARK)"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    title "Docker"
 
     if ! check_dependency "docker"; then
-        log ERROR "Docker not installed or not accessible"
+        log ERROR "Docker is not installed"
         return 1
     fi
+    docker info &>/dev/null || { log ERROR "Docker does not answer. Is it running, and may this user reach it?"; return 1; }
 
-    local total=0 passed=0 failed=0
+    local passed=0 failed=0
 
     # Docker daemon config
-    ((total++))
     if [[ -f /etc/docker/daemon.json ]]; then
         log SUCCESS "Docker daemon.json exists"
         ((passed++))
         
         # Check for userns-remap
-        ((total++))
         if grep -q "userns-remap" /etc/docker/daemon.json 2>/dev/null; then
             log SUCCESS "  User namespace remapping enabled"
             ((passed++))
@@ -30,7 +26,6 @@ run_container_docker() {
         fi
 
         # Check for live-restore
-        ((total++))
         if grep -q "live-restore" /etc/docker/daemon.json 2>/dev/null; then
             log SUCCESS "  Live restore enabled"
             ((passed++))
@@ -44,9 +39,8 @@ run_container_docker() {
     fi
 
     # Containers running as root
-    ((total++))
     local root_containers
-    root_containers=$(docker ps -q 2>/dev/null | xargs -I{} docker inspect --format '{{.Name}} {{.Config.User}}' {} 2>/dev/null | grep -c "^/.* $\|^/.*root" || echo "0")
+    root_containers=$(docker ps -q 2>/dev/null | xargs -I{} docker inspect --format '{{.Name}} {{.Config.User}}' {} 2>/dev/null | grep -c "^/.* $\|^/.*root" || true)
     if [[ ${root_containers} -eq 0 ]]; then
         log SUCCESS "No containers running as root"
         ((passed++))
@@ -56,9 +50,8 @@ run_container_docker() {
     fi
 
     # Privileged containers
-    ((total++))
     local priv_containers
-    priv_containers=$(docker ps -q 2>/dev/null | xargs -I{} docker inspect --format '{{.Name}} {{.HostConfig.Privileged}}' {} 2>/dev/null | grep -c "true" || echo "0")
+    priv_containers=$(docker ps -q 2>/dev/null | xargs -I{} docker inspect --format '{{.Name}} {{.HostConfig.Privileged}}' {} 2>/dev/null | grep -c "true" || true)
     if [[ ${priv_containers} -eq 0 ]]; then
         log SUCCESS "No privileged containers"
         ((passed++))
@@ -68,7 +61,6 @@ run_container_docker() {
     fi
 
     # Docker socket permissions
-    ((total++))
     if [[ -S /var/run/docker.sock ]]; then
         local sock_perms
         sock_perms=$(stat -c "%a" /var/run/docker.sock 2>/dev/null)
@@ -84,10 +76,9 @@ run_container_docker() {
     # Images with known vulnerabilities
     if check_dependency "trivy"; then
         log INFO "Running Trivy on running container images..."
-        docker ps --format '{{.Image}}' 2>/dev/null | sort -u | while read -r img; do
-            ((total++))
+        while read -r img; do
             local vulns
-            vulns=$(trivy image --severity HIGH,CRITICAL --quiet "${img}" 2>/dev/null | grep -c "CRITICAL\|HIGH" || echo "0")
+            vulns=$(trivy image --severity HIGH,CRITICAL --quiet "${img}" 2>/dev/null | grep -c "CRITICAL\|HIGH" || true)
             if [[ ${vulns} -eq 0 ]]; then
                 log SUCCESS "  ${img}: No HIGH/CRITICAL vulnerabilities"
                 ((passed++))
@@ -95,11 +86,8 @@ run_container_docker() {
                 log WARNING "  ${img}: ${vulns} HIGH/CRITICAL vulnerabilities"
                 ((failed++))
             fi
-        done
+        done < <(docker ps --format '{{.Image}}' 2>/dev/null | sort -u)
     fi
 
-    echo ""
-    local score=0; [[ ${total} -gt 0 ]] && score=$(( (passed * 100) / total ))
-    log INFO "Docker Audit Score: ${score}% | Pass: ${passed}/${total}"
-    echo ""
+    summary "${passed}" "${failed}"
 }

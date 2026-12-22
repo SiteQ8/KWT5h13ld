@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
+# Inventory of the system. Sourced by kwt5h13ld.sh
 run_asset_inventory() {
-    local report_file="${REPORTS_DIR}/asset_inventory_${TIMESTAMP}.${OUTPUT_FORMAT:-txt}"
-    echo ""
-    log INFO "═══════════════════════════════════════════════════════"
-    log INFO "  SYSTEM ASSET & SOFTWARE INVENTORY"
-    log INFO "═══════════════════════════════════════════════════════"
-    echo ""
+    local report_file="${OUTPUT_FILE:-${REPORTS_DIR}/asset_inventory_${TIMESTAMP}.txt}"
+    title "Inventory of the system"
 
     {
         echo "=== SYSTEM INFORMATION ==="
@@ -43,6 +40,5 @@ run_asset_inventory() {
     } | tee "${report_file}"
 
     echo ""
-    log SUCCESS "Asset inventory saved: ${report_file}"
-    echo ""
+    echo "Report: ${report_file}"
 }
