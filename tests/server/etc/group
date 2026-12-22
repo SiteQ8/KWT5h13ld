@@ -1,0 +1,6 @@
+root:x:0:
+sudo:x:27:deploy
+docker:x:998:deploy
+nogroup:x:65534:
+deploy:x:1000:
+reports:x:1001:

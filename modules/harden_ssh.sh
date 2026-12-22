@@ -70,40 +70,26 @@ run_harden_ssh() {
         ((failed++))
     fi
 
-    # Check for weak ciphers
-    local weak_ciphers=("3des-cbc" "aes128-cbc" "aes192-cbc" "aes256-cbc" "blowfish-cbc" "cast128-cbc")
-    local configured_ciphers
-    configured_ciphers=$( { [[ -n "${effective}" ]] && echo "${effective}" || cat "${sshd_config}"; } | awk 'tolower($1) == "ciphers" {print $2; exit}')
-    local weak_found=false
-    if [[ -n "${configured_ciphers}" ]]; then
-        for wc in "${weak_ciphers[@]}"; do
-            if echo "${configured_ciphers}" | grep -qi "${wc}"; then
-                weak_found=true
-                break
-            fi
-        done
-    fi
-    if ! ${weak_found}; then
-        log SUCCESS "  No weak ciphers configured"
+    # Old ciphers and MACs that the server offers, by name
+    offered() { { [[ -n "${effective}" ]] && echo "${effective}" || cat "${sshd_config}"; } | awk -v p="$1" 'tolower($1) == p {print $2; exit}' | tr ',' '\n'; }
+    local weak
+    weak=$(offered ciphers | grep -iE '^(3des|blowfish|cast128|arcfour|des)|-cbc' | paste -sd, - | sed 's/,/, /g')
+    if [[ -z "${weak}" ]]; then
+        log SUCCESS "  No old cipher is offered"
         ((passed++))
     else
-        log WARNING "  Weak CBC ciphers detected in configuration"
+        log WARNING "  Old ciphers are offered: ${weak}"
         ((failed++))
     fi
-
-    # Check for weak MACs
-    local configured_macs
-    configured_macs=$( { [[ -n "${effective}" ]] && echo "${effective}" || cat "${sshd_config}"; } | awk 'tolower($1) == "macs" {print $2; exit}')
-    if [[ -n "${configured_macs}" ]]; then
-        if echo "${configured_macs}" | grep -qi "md5\|sha1[^-]"; then
-            log WARNING "  Weak MACs (MD5/SHA1) detected"
-            ((failed++))
-        else
-            log SUCCESS "  MAC algorithms are secure"
-            ((passed++))
-        fi
+    weak=$(offered macs | grep -iE 'md5|sha1|umac-64|ripemd' | paste -sd, - | sed 's/,/, /g')
+    if [[ -n "${weak}" ]]; then
+        log WARNING "  Old MACs are offered: ${weak}"
+        ((failed++))
+    elif [[ -z "$(offered macs)" ]]; then
+        # without root nobody can say what the server offers when the file has no MACs line, and its defaults hold old ones
+        log INFO "  The file has no MACs line. Run it as root to see what the server offers"
     else
-        log SUCCESS "  MACs: the defaults of the server"
+        log SUCCESS "  No old MAC is offered"
         ((passed++))
     fi
 

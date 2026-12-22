@@ -40,12 +40,13 @@ run_container_docker() {
 
     # Containers running as root
     local root_containers
-    root_containers=$(docker ps -q 2>/dev/null | xargs -I{} docker inspect --format '{{.Name}} {{.Config.User}}' {} 2>/dev/null | grep -c "^/.* $\|^/.*root" || true)
+    # no user at all means root. The name of a container says nothing about its user
+    root_containers=$(docker ps -q 2>/dev/null | xargs -I{} docker inspect --format '{{.Name}} {{.Config.User}}' {} 2>/dev/null | awk '$2 == "" || $2 ~ /^(root|0)(:|$)/' | wc -l)
     if [[ ${root_containers} -eq 0 ]]; then
         log SUCCESS "No containers running as root"
         ((passed++))
     else
-        log WARNING "${root_containers} containers running as root user"
+        log WARNING "Containers running as root: ${root_containers}"
         ((failed++))
     fi
 
@@ -56,7 +57,7 @@ run_container_docker() {
         log SUCCESS "No privileged containers"
         ((passed++))
     else
-        log WARNING "${priv_containers} privileged containers detected"
+        log WARNING "Privileged containers: ${priv_containers}"
         ((failed++))
     fi
 

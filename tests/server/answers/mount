@@ -1,0 +1,6 @@
+#!/usr/bin/bash
+cat <<'X'
+/dev/vda2 on / type ext4 (rw,relatime,errors=remount-ro)
+/dev/vda3 on /var type ext4 (rw,nosuid,nodev,relatime)
+tmpfs on /tmp type tmpfs (rw,nosuid,nodev)
+X

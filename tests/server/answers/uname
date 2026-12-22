@@ -1,0 +1,8 @@
+#!/usr/bin/bash
+case "${1:-}" in
+    -r) echo 6.8.0-49-generic ;;
+    -m) echo x86_64 ;;
+    -n) echo shop-1 ;;
+    -a) echo 'Linux shop-1 6.8.0-49-generic #49 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux' ;;
+    *)  echo Linux ;;
+esac

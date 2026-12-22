@@ -87,10 +87,71 @@ summary() {
     if [[ ${all} -eq 0 ]]; then echo "Nothing could be checked."; else echo "$1 of ${all} passed, $(( $1 * 100 / all ))%"; fi
 }
 
-check_dependency() { command -v "$1" &>/dev/null; }
+# type -P looks for the program itself, past the functions of the same name below
+check_dependency() { type -P "$1" &>/dev/null; }
 
 # columns side by side, where the machine has the program for it
 table() { if check_dependency column; then column -t; else cat; fi; }
+
+# What nftables or iptables lets through. A ruleset filters what comes in when the chain on the way in has a policy of drop,
+# or drops or rejects something, itself or in a chain it jumps to. The chains of Docker and fail2ban are no firewall
+nft_filters() {
+    awk '
+        $1 == "table" { table = $3 }
+        $1 == "chain" { chain = table "/" $2; next }
+        table ~ /^f2b/ { next }
+        /hook input/ { input[chain] = 1 }
+        /hook input/ && /policy drop/ { found = 1 }
+        /^[^#]*(drop|reject)/ && !/hook/ { drops[chain] = 1 }
+        /(jump|goto) / { for (i = 1; i < NF; i++) if ($i == "jump" || $i == "goto") to[chain] = to[chain] " " table "/" $(i + 1) }
+        END {
+            for (c in input) { if (drops[c]) found = 1; n = split(to[c], t, " "); for (i = 1; i <= n; i++) if (drops[t[i]]) found = 1 }
+            exit !found
+        }'
+}
+iptables_filters() {
+    awk '
+        $1 == "-P" && $2 == "INPUT" && $3 != "ACCEPT" { found = 1 }
+        $1 == "-A" && $2 !~ /^f2b-/ { for (i = 3; i < NF; i++) if ($i == "-j" || $i == "-g") { if ($(i + 1) ~ /^(DROP|REJECT)$/) drops[$2] = 1; else to[$2] = to[$2] " " $(i + 1) } }
+        END { if (drops["INPUT"]) found = 1; n = split(to["INPUT"], t, " "); for (i = 1; i <= n; i++) if (drops[t[i]]) found = 1; exit !found }'
+}
+
+# the name of the firewall that filters what comes in, or nothing. ufw that is installed and switched off is none
+firewall_on() {
+    if [[ "$(LC_ALL=C ufw status 2>/dev/null | head -1)" == "Status: active" ]]; then echo "ufw"
+    elif [[ "$(firewall-cmd --state 2>/dev/null)" == "running" ]]; then echo "firewalld"
+    elif nft list ruleset 2>/dev/null | nft_filters; then echo "nftables"
+    elif iptables -S 2>/dev/null | iptables_filters; then echo "iptables"
+    fi
+}
+
+# true when the SSH server refuses root. As root the server is asked itself, because a file it includes may say something else
+root_ssh_off() {
+    local value
+    value="$(sshd -T 2>/dev/null | awk '$1 == "permitrootlogin" {print $2; exit}')"
+    [[ -n "${value}" ]] || value="$(awk 'tolower($1) == "permitrootlogin" {print tolower($2); exit}' /etc/ssh/sshd_config 2>/dev/null)"
+    [[ "${value}" == "no" ]]
+}
+
+# A question the cloud account refuses comes back empty, and an empty answer reads as a pass. So the refusals are kept,
+# and the module says at its end how many there were
+REFUSED="${LOGS_DIR}/.refused"
+ask() {
+    local errors="${LOGS_DIR}/.errors.${BASHPID}" status
+    command "$@" 2>"${errors}"; status=$?
+    grep -qiE 'AccessDenied|UnauthorizedOperation|AuthorizationFailed|not authorized|PERMISSION_DENIED|does not have .*(access|permission)|Forbidden' "${errors}" && echo "$1 $2 $3" >> "${REFUSED}"
+    rm -f "${errors}"
+    return "${status}"
+}
+aws() { ask aws "$@"; }
+az() { ask az "$@"; }
+gcloud() { ask gcloud "$@"; }
+gsutil() { ask gsutil "$@"; }
+refusals() {
+    [[ -s "${REFUSED}" ]] || { rm -f "${REFUSED}"; return 1; }
+    log WARNING "The account refused $(wc -l < "${REFUSED}" | tr -d ' ') of the questions, so a pass here proves less than it says: $(sort -u "${REFUSED}" | paste -sd, - | sed 's/,/, /g')"
+    rm -f "${REFUSED}"
+}
 
 # a cloud command that is installed and not signed in answers every question with nothing, which would read as a pass
 signed_in() {

@@ -1,0 +1,15 @@
+#!/usr/bin/bash
+case "$1" in
+    is-active) [[ " ssh nginx docker rsyslog cron postgresql shop " == *" ${2%.service} "* ]] ;;
+    list-units) cat <<'X'
+  UNIT                 LOAD   ACTIVE SUB     DESCRIPTION
+  cron.service         loaded active running Regular background program processing daemon
+  docker.service       loaded active running Docker Application Container Engine
+  nginx.service        loaded active running A high performance web server
+  postgresql.service   loaded active running PostgreSQL database server
+  rsyslog.service      loaded active running System Logging Service
+  shop.service         loaded active running The shop
+  ssh.service          loaded active running OpenBSD Secure Shell server
+X
+        ;;
+esac

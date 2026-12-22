@@ -1,0 +1,36 @@
+#!/usr/bin/bash
+# An account with three buckets and three users. The real command puts a list of names on one line, with tabs between them
+say() { printf '%s\n' "$*"; }
+none() { echo "An error occurred ($1) when calling the operation" >&2; exit 254; }
+case "$*" in
+    "sts get-caller-identity"*) say '{ "Account": "000000000000" }' ;;
+    "s3api list-buckets"*) printf 'shop-photos\tshop-invoices\tshop-backups\n' ;;
+    "s3api get-public-access-block --bucket shop-photos"*) none NoSuchPublicAccessBlockConfiguration ;;
+    "s3api get-public-access-block --bucket shop-invoices"*) say '{"PublicAccessBlockConfiguration":{"BlockPublicAcls":true,"IgnorePublicAcls":true,"BlockPublicPolicy":true,"RestrictPublicBuckets":true}}' ;;
+    "s3api get-public-access-block --bucket shop-backups"*) say '{"PublicAccessBlockConfiguration":{"BlockPublicAcls":true,"IgnorePublicAcls":true,"BlockPublicPolicy":false,"RestrictPublicBuckets":false}}' ;;
+    "ec2 describe-security-groups --filters"*) printf 'sg-0d3f\tvpc-07aa\n' ;;
+    "ec2 describe-security-groups"*) printf 'sg-0b7e\tweb\n' ;;
+    "rds describe-db-instances"*) ;;
+    "cloudtrail describe-trails"*) say main ;;
+    "ec2 get-ebs-encryption-by-default"*) say False ;;
+    "ec2 describe-vpcs"*) say vpc-07aa ;;
+    "ec2 describe-flow-logs"*) ;;
+    "ec2 describe-subnets"*) printf 'subnet-01c9\t10.0.1.0/24\n' ;;
+    "elbv2 describe-load-balancers"*) say 'arn:aws:elasticloadbalancing:me-south-1:000000000000:loadbalancer/app/shop/1' ;;
+    "elbv2 describe-listeners --load-balancer-arn"*) say 'arn:aws:elasticloadbalancing:me-south-1:000000000000:listener/app/shop/1/80' ;;
+    "elbv2 describe-listeners"*) none ValidationError ;;
+    "iam get-account-summary"*) say 0 ;;
+    "iam list-users"*) printf 'admin\tdeploy\treports\n' ;;
+    "iam list-mfa-devices --user-name admin "*) say 'arn:aws:iam::000000000000:mfa/admin' ;;
+    "iam list-mfa-devices --user-name deploy "* | "iam list-mfa-devices --user-name reports "*) ;;
+    "iam list-mfa-devices"*) none NoSuchEntity ;;
+    "iam list-policies"*) printf 'arn:aws:iam::000000000000:policy/read-photos\tarn:aws:iam::000000000000:policy/everything\n' ;;
+    "iam get-policy --policy-arn arn:aws:iam::000000000000:policy/read-photos "* | "iam get-policy --policy-arn arn:aws:iam::000000000000:policy/everything "*) say v1 ;;
+    "iam get-policy-version --policy-arn arn:aws:iam::000000000000:policy/everything "*) say '{ "Version": "2012-10-17", "Statement": [ { "Effect": "Allow", "Action": [ "*" ], "Resource": "*" } ] }' ;;
+    "iam get-policy-version --policy-arn arn:aws:iam::000000000000:policy/read-photos "*) say '{ "Version": "2012-10-17", "Statement": [ { "Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::shop-photos/*" } ] }' ;;
+    "iam get-policy"*) none NoSuchEntity ;;
+    "iam generate-credential-report"*) say '{ "State": "COMPLETE" }' ;;
+    "iam get-credential-report"*) printf 'user,arn,user_creation_time,password_enabled,password_last_used\n<root_account>,arn,2024-01-02T08:00:00+00:00,not_supported,2026-12-01T06:20:00+00:00\nadmin,arn,2024-01-02T08:00:00+00:00,true,2026-12-21T06:20:00+00:00\ndeploy,arn,2024-01-02T08:00:00+00:00,false,N/A\nreports,arn,2024-01-02T08:00:00+00:00,true,2026-06-02T05:14:00+00:00\n' | base64 -w0; echo ;;
+    "iam get-account-password-policy"*) say '{"PasswordPolicy":{"MinimumPasswordLength":14}}' ;;
+    *) none "AnUnknownQuestion $*" ;;
+esac

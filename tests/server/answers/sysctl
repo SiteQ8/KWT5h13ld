@@ -1,0 +1,17 @@
+#!/usr/bin/bash
+# the values a fresh Ubuntu comes with, and forwarding on for Docker
+case "${2:-}" in
+    kernel.dmesg_restrict) echo 1 ;;           kernel.kptr_restrict) echo 1 ;;
+    kernel.yama.ptrace_scope) echo 1 ;;        kernel.sysrq) echo 176 ;;
+    kernel.core_uses_pid) echo 1 ;;            kernel.randomize_va_space) echo 2 ;;
+    kernel.panic | kernel.panic_on_oops) echo 0 ;;
+    fs.suid_dumpable) echo 2 ;;                fs.protected_hardlinks | fs.protected_symlinks) echo 1 ;;
+    net.core.bpf_jit_harden) echo 0 ;;         net.ipv4.conf.*.rp_filter) echo 2 ;;
+    net.ipv6.conf.all.accept_ra) echo 1 ;;     net.ipv4.tcp_timestamps) echo 1 ;;
+    net.ipv4.ip_forward) echo 1 ;;             net.ipv4.conf.all.send_redirects) echo 1 ;;
+    net.ipv4.conf.all.accept_source_route) echo 0 ;;
+    net.ipv4.conf.all.accept_redirects) echo 0 ;;
+    net.ipv4.conf.all.log_martians) echo 0 ;;
+    net.ipv4.icmp_echo_ignore_broadcasts | net.ipv4.tcp_syncookies) echo 1 ;;
+    *) echo "sysctl: cannot stat $2" >&2; exit 255 ;;
+esac

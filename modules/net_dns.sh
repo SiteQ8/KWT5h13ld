@@ -7,6 +7,10 @@ run_net_dns() {
     local target="${TARGET:-$(hostname -d 2>/dev/null || echo 'localhost')}"
     local passed=0 failed=0
 
+    if [[ -z "${target}" || "${target}" == "localhost" ]]; then
+        log ERROR "Name a domain with -t"
+        return 1
+    fi
     if ! check_dependency "dig"; then
         log ERROR "dig not available, install dnsutils/bind-utils"
         return 1
@@ -24,8 +28,6 @@ run_net_dns() {
 
     # DNSSEC validation
     log INFO "Checking DNSSEC..."
-    local dnssec
-    dnssec=$(dig +dnssec +short "${target}" 2>/dev/null)
     local rrsig
     rrsig=$(dig +dnssec "${target}" 2>/dev/null | grep -c "RRSIG")
     if [[ ${rrsig} -gt 0 ]]; then
@@ -43,7 +45,8 @@ run_net_dns() {
     local zone_xfer_ok=true
     for ns in ${ns_servers}; do
         local xfer
-        xfer=$(dig @"${ns}" "${target}" AXFR +short 2>/dev/null | head -5)
+        # a refusal is a comment that begins with a semicolon
+        xfer=$(dig @"${ns}" "${target}" AXFR +short 2>/dev/null | grep -v '^;' | head -5)
         if [[ -n "${xfer}" ]]; then
             log WARNING "Zone transfer possible from ${ns}"
             zone_xfer_ok=false

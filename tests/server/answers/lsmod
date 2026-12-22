@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+printf 'Module                  Size  Used by\nnf_tables             376832  1\nsquashfs               94208  3\noverlay               212992  2\nbr_netfilter           32768  0\n'

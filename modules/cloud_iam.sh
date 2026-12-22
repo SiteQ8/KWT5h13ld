@@ -22,10 +22,11 @@ run_cloud_iam() {
 
         log INFO "[AWS IAM] Checking MFA enforcement on IAM users..."
         local users_without_mfa
-        users_without_mfa=$(aws iam list-users --query 'Users[].UserName' --output text 2>/dev/null | while read -r user; do
+        # the command puts all the names on one line, with tabs between them
+        users_without_mfa=$(aws iam list-users --query 'Users[].UserName' --output text 2>/dev/null | tr '\t' '\n' | while read -r user; do
             mfa=$(aws iam list-mfa-devices --user-name "${user}" --query 'MFADevices' --output text 2>/dev/null)
             [[ -z "${mfa}" ]] && echo "${user}"
-        done) || true
+        done | paste -sd, - | sed 's/,/, /g') || true
         if [[ -z "${users_without_mfa}" ]]; then
             log SUCCESS "[AWS] All IAM users have MFA enabled"
             ((passed++))
@@ -36,16 +37,17 @@ run_cloud_iam() {
 
         log INFO "[AWS IAM] Checking for overly permissive policies (*)..."
         local star_policies
-        star_policies=$(aws iam list-policies --scope Local --query 'Policies[].Arn' --output text 2>/dev/null | while read -r arn; do
+        star_policies=$(aws iam list-policies --scope Local --query 'Policies[].Arn' --output text 2>/dev/null | tr '\t' '\n' | while read -r arn; do
             ver=$(aws iam get-policy --policy-arn "${arn}" --query 'Policy.DefaultVersionId' --output text 2>/dev/null)
             doc=$(aws iam get-policy-version --policy-arn "${arn}" --version-id "${ver}" --query 'PolicyVersion.Document' --output json 2>/dev/null)
-            echo "${doc}" | grep -q '"Action": "\*"' && echo "${arn}"
-        done) || true
+            # an action is written alone or in a list
+            jq -e '[.Statement] | flatten | map(select(.Effect == "Allow") | .Action) | flatten | index("*")' <<< "${doc}" &>/dev/null && echo "${arn##*/}"
+        done | paste -sd, - | sed 's/,/, /g') || true
         if [[ -z "${star_policies}" ]]; then
             log SUCCESS "[AWS] No local policies with wildcard (*) Action"
             ((passed++))
         else
-            log WARNING "[AWS] Policies with wildcard Actions found, review for least privilege"
+            log WARNING "[AWS] Policies that allow every action: ${star_policies}"
             ((failed++))
         fi
 
@@ -53,7 +55,9 @@ run_cloud_iam() {
         aws iam generate-credential-report &>/dev/null || true
         sleep 2
         local stale_creds
-        stale_creds=$(aws iam get-credential-report --output text --query 'Content' 2>/dev/null | base64 -d 2>/dev/null | awk -F, 'NR>1 && $5!="N/A" { split($5,a,"T"); if (systime()-mktime(gensub(/-/," ","g",a[1])" 0 0 0") > 7776000) print $1 }' 2>/dev/null) || true
+        # dates written like 2026-06-02T05:14 sort as words, so no awk has to know how to count days
+        stale_creds=$(aws iam get-credential-report --output text --query 'Content' 2>/dev/null | base64 -d 2>/dev/null \
+            | awk -F, -v limit="$(date -u -d '90 days ago' +%Y-%m-%dT%H:%M 2>/dev/null || date -u -v-90d +%Y-%m-%dT%H:%M)" 'NR > 1 && $5 ~ /^[0-9]/ && $5 < limit {print $1}' | paste -sd, - | sed 's/,/, /g') || true
         if [[ -z "${stale_creds}" ]]; then
             log SUCCESS "[AWS] No credentials unused for 90+ days"
             ((passed++))
@@ -99,5 +103,6 @@ run_cloud_iam() {
         fi
     fi
 
+    refusals && ((failed++))
     summary "${passed}" "${failed}"
 }

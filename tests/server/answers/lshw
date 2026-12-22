@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+printf 'H/W path  Device  Class   Description\n/0/0              memory  2GiB System memory\n'

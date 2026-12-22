@@ -52,7 +52,7 @@ run_comply_cis() {
     # CIS Control 4: Secure Configuration of Enterprise Assets and Software
     log INFO "CIS Control 4: Secure Configuration of Enterprise Assets and Software"
     local secure_configs=0
-    grep -q "^PermitRootLogin no" /etc/ssh/sshd_config 2>/dev/null && ((secure_configs++))
+    root_ssh_off && ((secure_configs++))
     [[ $(sysctl -n kernel.randomize_va_space 2>/dev/null) == "2" ]] && ((secure_configs++))
     grep -q "hard core 0" /etc/security/limits.conf 2>/dev/null && ((secure_configs++))
     if [[ ${secure_configs} -ge 2 ]]; then

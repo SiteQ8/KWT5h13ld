@@ -4,8 +4,7 @@ run_log_audit() {
     title "Audit log"
 
     if ! check_dependency "ausearch" && ! [[ -f /var/log/audit/audit.log ]]; then
-        log WARNING "auditd is not installed or not running"
-        log INFO "Install: apt install auditd / yum install audit"
+        log ERROR "auditd is not installed, or it has not written anything yet"
         return 1
     fi
 

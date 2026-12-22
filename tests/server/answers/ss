@@ -1,0 +1,18 @@
+#!/usr/bin/bash
+listen='LISTEN 0 128  0.0.0.0:22     0.0.0.0:* users:(("sshd",pid=812,fd=3))
+LISTEN 0 511  0.0.0.0:80     0.0.0.0:* users:(("nginx",pid=901,fd=6))
+LISTEN 0 511  0.0.0.0:443    0.0.0.0:* users:(("nginx",pid=901,fd=7))
+LISTEN 0 244  127.0.0.1:5432 0.0.0.0:* users:(("postgres",pid=870,fd=5))
+LISTEN 0 4096 0.0.0.0:9090   0.0.0.0:* users:(("docker-proxy",pid=1322,fd=4))'
+open='0 0  192.0.2.10:22     203.0.113.20:51544  users:(("sshd",pid=2210,fd=4))
+0 0  192.0.2.10:443    203.0.113.88:40122  users:(("nginx",pid=903,fd=12))
+0 0  192.0.2.10:41870  198.51.100.9:443    users:(("apt",pid=2304,fd=5))
+0 36 192.0.2.10:55102  198.51.100.77:4444  users:(("backup.sh",pid=2291,fd=3))'
+case "$*" in
+    -s) printf 'Total: 214\nTCP:   9 (estab 4, closed 0, orphaned 0, timewait 0)\n' ;;
+    -ulnp) printf 'State Recv-Q Send-Q Local Address:Port Peer Address:Port Process\nUNCONN 0 0 127.0.0.53%%lo:53 0.0.0.0:* users:(("systemd-resolve",pid=611,fd=13))\n' ;;
+    *established*) echo 'Recv-Q Send-Q Local Address:Port Peer Address:Port Process'; echo "${open}" ;;
+    -tnp) echo 'State Recv-Q Send-Q Local Address:Port Peer Address:Port Process'; sed 's/^/ESTAB /' <<< "${open}" ;;
+    *a*) echo 'State Recv-Q Send-Q Local Address:Port Peer Address:Port Process'; echo "${listen}"; sed 's/^/ESTAB /' <<< "${open}" ;;
+    *) echo 'State Recv-Q Send-Q Local Address:Port Peer Address:Port Process'; echo "${listen}" ;;
+esac

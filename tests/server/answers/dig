@@ -1,0 +1,11 @@
+#!/usr/bin/bash
+case "$*" in
+    *AXFR*)               echo '; Transfer failed.' ;;
+    "+short NS "*)        echo 'ns1.shop.example.' ;;
+    "+short TXT _dmarc"*) ;;
+    "+short TXT "*)       echo '"v=spf1 mx -all"' ;;
+    "+short CAA "*)       ;;
+    "+short "*" A")       echo '192.0.2.10' ;;
+    "+dnssec +short "*)   echo '192.0.2.10' ;;
+    "+dnssec "*)          printf ';; ANSWER SECTION:\nshop.example.\t3600\tIN\tA\t192.0.2.10\n' ;;
+esac

@@ -1,0 +1,12 @@
+#!/usr/bin/bash
+cat <<'X'
+Nmap scan report for shop.example (192.0.2.10)
+Host is up (0.0021s latency).
+Not shown: 996 closed tcp ports (reset)
+PORT     STATE SERVICE  VERSION
+22/tcp   open  ssh      OpenSSH 9.6p1 (protocol 2.0)
+80/tcp   open  http     nginx 1.24.0
+443/tcp  open  ssl/http nginx 1.24.0
+9090/tcp open  http     Golang net/http server
+Nmap done: 1 IP address (1 host up) scanned in 14.20 seconds
+X

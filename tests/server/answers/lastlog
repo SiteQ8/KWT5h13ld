@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+printf 'Username         Port     From             Latest\nreports          pts/0    203.0.113.20     Tue Jun  2 08:14:09 +0300 2026\n'

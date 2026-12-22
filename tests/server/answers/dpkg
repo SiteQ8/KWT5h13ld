@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+seq 486 | sed 's/.*/ii  package-&  1.0  all  made up/'

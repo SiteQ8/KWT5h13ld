@@ -6,11 +6,13 @@ run_comply_pci() {
 
     # Req 1: Network Security Controls
     log INFO "Req 1: Network Security Controls"
-    if iptables -L -n 2>/dev/null | grep -q "Chain" && [[ $(iptables -L -n 2>/dev/null | wc -l) -gt 5 ]]; then
-        log SUCCESS "  Firewall rules configured"
+    local on
+    on="$(firewall_on)"
+    if [[ -n "${on}" ]]; then
+        log SUCCESS "  What comes in is filtered, by ${on}"
         ((passed++))
     else
-        log WARNING "  Firewall rules not properly configured"
+        log WARNING "  No firewall filters what comes in"
         ((failed++))
     fi
 

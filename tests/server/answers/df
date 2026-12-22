@@ -1,0 +1,5 @@
+#!/usr/bin/bash
+cat <<'X'
+Filesystem     1024-blocks    Used Available Capacity Mounted on
+/dev/vda2         41152736 9874432  29155600      26% /
+X

@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+# what sshd -T prints: every setting in force, the defaults too
+[[ "${1:-}" == -T ]] || exit 1
+cat <<'X'
+port 22
+usepam yes
+logingracetime 30
+maxauthtries 4
+clientaliveinterval 300
+clientalivecountmax 3
+permitrootlogin no
+passwordauthentication no
+permitemptypasswords no
+x11forwarding no
+strictmodes yes
+allowtcpforwarding yes
+allowagentforwarding yes
+loglevel INFO
+ciphers chacha20-poly1305@openssh.com,aes128-gcm@openssh.com,aes256-gcm@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr
+macs umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+X

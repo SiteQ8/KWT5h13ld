@@ -47,7 +47,7 @@ Report: reports/harden_linux_20261222_132513.txt
 
 ## Modules
 
-| | Command | What it looks at |
+| Group | Command | What it looks at |
 |---|---|---|
 | Cloud | `cloud-audit` | Public buckets, open security groups, public databases, audit trail, disk encryption |
 | | `cloud-iam` | Root keys, users without MFA, policies that allow everything, old credentials |
@@ -67,9 +67,9 @@ Report: reports/harden_linux_20261222_132513.txt
 | | `comply-iso27001` | Signs of five ISO/IEC 27001:2022 controls |
 | | `comply-pci` | Signs of six PCI DSS v4.0.1 requirements |
 | | `comply-password` | Password age and length, quality module, lockout, empty passwords |
-| Logs | `log-auth` | Failed sign ins and where they come from, root sessions, account changes |
+| Logs | `log-auth` | Failed sign-ins and where they come from, root sessions, account changes |
 | | `log-syslog` | Errors, full disks, processes killed for memory, crashes |
-| | `log-audit` | Failed calls, sign ins and access to sensitive files, from auditd |
+| | `log-audit` | Failed calls, sign-ins and access to sensitive files, from auditd |
 | Incident | `ir-snapshot` | Processes, connections, users, cron and firewall, saved to one file |
 | | `ir-processes` | Programs deleted while they run, top consumers, hidden processes |
 | | `ir-connections` | Connections, listeners and traffic to unusual ports |
@@ -85,12 +85,12 @@ Report: reports/harden_linux_20261222_132513.txt
 ## What it needs
 
 - Root for most modules. Without it files such as `/etc/shadow` stay closed, and the tool reminds you.
-- `aws`, `az` or `gcloud`, signed in, for the cloud modules. A read only role is enough, plus the right to create an IAM credential report on AWS.
+- `aws`, `az` or `gcloud`, signed in, and `jq` for the cloud modules. A read-only role is enough, plus the right to create an IAM credential report on AWS. When the account refuses a question the module says so, because an empty answer would read as a pass.
 - `openssl`, `curl` and `dig` for the network checks, `nmap` for a full scan, `trivy` for known weaknesses in images.
 
 ## Options
 
-| Option | |
+| Option | What it does |
 |---|---|
 | `-t`, `--target` | Server or domain, for `net-scan`, `net-dns`, `net-tls` and `vuln-web` |
 | `-o`, `--output` | Where to write the report. It goes to `reports/` if you leave this out |
@@ -105,6 +105,14 @@ Report: reports/harden_linux_20261222_132513.txt
 - `vuln-deps` asks the npm registry and PyPI about the packages it finds.
 - `ir-snapshot` saves the environment variables, which can carry passwords and keys. The file is readable by its owner only. Keep it safe.
 - `net-scan` without a target scans the local subnet. Scan only what you own or have permission to test.
+
+## Tests
+
+```bash
+sudo tests/run.sh
+```
+
+They run the modules on a made-up server: the files of `tests/server` and commands that answer from saved text, among them an invented AWS account. Your machine is neither read nor changed.
 
 <!-- about -->
 ## The author and the book

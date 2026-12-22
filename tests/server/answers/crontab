@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+echo 'no crontab for root' >&2; exit 1

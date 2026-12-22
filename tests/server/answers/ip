@@ -1,0 +1,6 @@
+#!/usr/bin/bash
+case "$*" in
+    *neigh*) echo '192.0.2.1 dev eth0 lladdr 02:00:5e:00:53:01 REACHABLE' ;;
+    *route*) echo 'default via 192.0.2.1 dev eth0' ;;
+    *) printf 'lo               UNKNOWN        127.0.0.1/8\neth0             UP             192.0.2.10/24\ndocker0          UP             172.17.0.1/16\n' ;;
+esac

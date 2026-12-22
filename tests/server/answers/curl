@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+printf 'HTTP/2 200\r\nserver: nginx/1.24.0\r\ncontent-type: text/html\r\nstrict-transport-security: max-age=31536000\r\nx-content-type-options: nosniff\r\nx-frame-options: DENY\r\nset-cookie: session=made-up; Path=/; HttpOnly\r\n\r\n'

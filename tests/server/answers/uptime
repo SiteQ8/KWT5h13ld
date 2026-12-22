@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+[[ "${1:-}" == -p ]] && echo 'up 22 days, 4 hours' || echo ' 09:10:00 up 22 days,  4:02,  1 user,  load average: 0.18, 0.22, 0.20'

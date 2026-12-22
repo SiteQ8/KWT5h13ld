@@ -24,9 +24,8 @@ run_cloud_audit() {
                     log WARNING "[AWS] S3 bucket '${bucket}' has NO public access block configured"
                     ((failed++))
                 else
-                    local block_all
-                    block_all=$(echo "${public_block}" | jq -r '.PublicAccessBlockConfiguration.BlockPublicAcls' 2>/dev/null)
-                    if [[ "${block_all}" == "true" ]]; then
+                    # there are four switches, for lists and for policies, and one that is off is enough to open the bucket
+                    if jq -e '.PublicAccessBlockConfiguration | [.BlockPublicAcls, .IgnorePublicAcls, .BlockPublicPolicy, .RestrictPublicBuckets] | all' <<< "${public_block}" &>/dev/null; then
                         log SUCCESS "[AWS] S3 bucket '${bucket}' has public access blocked"
                         ((passed++))
                     else
@@ -46,10 +45,7 @@ run_cloud_audit() {
             --query 'SecurityGroups[?IpPermissions[?IpRanges[?CidrIp==`0.0.0.0/0`]]].[GroupId,GroupName]' \
             --output text 2>/dev/null) || true
         if [[ -n "${open_sgs}" ]]; then
-            log WARNING "[AWS] Security groups with open 0.0.0.0/0 ingress found:"
-            echo "${open_sgs}" | while read -r line; do
-                log WARNING "  ${line}"
-            done
+            log WARNING "[AWS] Security groups open to 0.0.0.0/0: $(awk '{printf "%s%s (%s)", sep, $1, $2; sep = ", "}' <<< "${open_sgs}")"
             ((failed++))
         else
             log SUCCESS "[AWS] No security groups with unrestricted ingress found"
@@ -118,9 +114,9 @@ run_cloud_audit() {
         # Check NSG rules
         log INFO "[Azure] Checking Network Security Groups for permissive rules..."
         local open_nsgs
-        open_nsgs=$(az network nsg list --query '[].{name:name,rules:securityRules[?sourceAddressPrefix==`*` && access==`Allow` && direction==`Inbound`]}' -o tsv 2>/dev/null) || true
+        open_nsgs=$(az network nsg list --query '[?securityRules[?(sourceAddressPrefix==`*` || sourceAddressPrefix==`0.0.0.0/0` || sourceAddressPrefix==`Internet`) && access==`Allow` && direction==`Inbound`]].name' -o tsv 2>/dev/null) || true
         if [[ -n "${open_nsgs}" ]]; then
-            log WARNING "[Azure] NSGs with permissive inbound rules detected"
+            log WARNING "[Azure] NSGs that let anyone in: $(paste -sd, - <<< "${open_nsgs}" | sed 's/,/, /g')"
             ((failed++))
         else
             log SUCCESS "[Azure] No overly permissive NSG rules detected"
@@ -155,10 +151,7 @@ run_cloud_audit() {
         local open_fw
         open_fw=$(gcloud compute firewall-rules list --filter="sourceRanges=0.0.0.0/0 AND direction=INGRESS" --format="value(name)" 2>/dev/null) || true
         if [[ -n "${open_fw}" ]]; then
-            log WARNING "[GCP] Firewall rules allowing all source IPs:"
-            echo "${open_fw}" | while read -r rule; do
-                log WARNING "  ${rule}"
-            done
+            log WARNING "[GCP] Firewall rules open to 0.0.0.0/0: $(paste -sd, - <<< "${open_fw}" | sed 's/,/, /g')"
             ((failed++))
         else
             log SUCCESS "[GCP] No firewall rules with unrestricted source ranges"
@@ -190,5 +183,6 @@ run_cloud_audit() {
         ((failed++))
     fi
 
+    refusals && ((failed++))
     summary "${passed}" "${failed}"
 }

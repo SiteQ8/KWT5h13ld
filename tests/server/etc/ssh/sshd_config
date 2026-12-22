@@ -1,0 +1,8 @@
+# The SSH server of the made-up server
+PermitRootLogin no
+PasswordAuthentication no
+X11Forwarding no
+MaxAuthTries 4
+ClientAliveInterval 300
+LoginGraceTime 30
+UsePAM yes

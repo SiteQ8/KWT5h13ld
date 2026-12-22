@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+printf 'USER     TTY      FROM             LOGIN@   IDLE   WHAT\ndeploy   pts/0    203.0.113.20     09:04    0.00s  sudo ./kwt5h13ld.sh\n'

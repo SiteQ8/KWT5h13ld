@@ -1,0 +1,4 @@
+[Unit]
+Description=The shop
+[Service]
+ExecStart=/srv/shop/start

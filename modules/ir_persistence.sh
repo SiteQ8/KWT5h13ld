@@ -34,16 +34,17 @@ run_ir_persistence() {
 
     # Shell profile backdoors
     log INFO "Checking shell profiles for suspicious entries..."
+    local profiles=0
     local profile_files=("/etc/profile" "/etc/bash.bashrc" "$HOME/.bashrc" "$HOME/.profile" "$HOME/.bash_profile")
     for pf in "${profile_files[@]}"; do
         if [[ -f "${pf}" ]]; then
             if grep -qiE "curl.*\||wget.*\||nc |ncat |/dev/tcp|base64.*-d|eval.*\$" "${pf}" 2>/dev/null; then
                 log WARNING "Suspicious commands in ${pf}"
-                ((found++))
+                ((profiles++)); ((found++))
             fi
         fi
     done
-    [[ ${found} -eq 0 ]] && log SUCCESS "No suspicious shell profile entries"
+    [[ ${profiles} -eq 0 ]] && log SUCCESS "No suspicious shell profile entries"
 
     # SSH authorized keys
     log INFO "Scanning SSH authorized_keys..."

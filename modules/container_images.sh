@@ -24,7 +24,7 @@ run_container_images() {
         log SUCCESS "No images using 'latest' tag"
         ((passed++))
     else
-        log WARNING "${latest_count} images use 'latest' tag, use specific versions"
+        log WARNING "Images tagged latest: ${latest_count}. Name a version, so that you know what runs"
         ((failed++))
     fi
 
@@ -35,7 +35,7 @@ run_container_images() {
         log SUCCESS "No dangling images"
         ((passed++))
     else
-        log WARNING "${dangling} dangling images, run docker image prune"
+        log WARNING "Images left without a name: ${dangling}. docker image prune removes them"
         ((failed++))
     fi
 

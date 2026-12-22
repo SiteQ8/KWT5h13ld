@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+printf 'deploy   pts/0        203.0.113.20     Tue Dec 22 09:04   still logged in\nreboot   system boot  6.8.0-49-generic Mon Nov 30 05:08   still running\n'

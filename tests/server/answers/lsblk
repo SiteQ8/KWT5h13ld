@@ -1,0 +1,2 @@
+#!/usr/bin/bash
+[[ "${1:-}" == -f ]] && printf 'NAME   FSTYPE MOUNTPOINTS\nvda\n|-vda2 ext4   /\n`-vda3 ext4   /var\n' || printf 'NAME SIZE TYPE MODEL\nvda   40G disk\n'

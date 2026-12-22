@@ -33,8 +33,7 @@ run_cloud_network() {
             log SUCCESS "[AWS] Default security groups have no inbound rules"
             ((passed++))
         else
-            log WARNING "[AWS] Default security groups with active rules:"
-            echo "${default_sgs}" | while read -r line; do log WARNING "  ${line}"; done
+            log WARNING "[AWS] Default security groups that let traffic in: $(awk '{printf "%s%s", sep, $1; sep = ", "}' <<< "${default_sgs}")"
             ((failed++))
         fi
 
@@ -43,8 +42,7 @@ run_cloud_network() {
         local public_subnets
         public_subnets=$(aws ec2 describe-subnets --query 'Subnets[?MapPublicIpOnLaunch==`true`].[SubnetId,CidrBlock]' --output text 2>/dev/null) || true
         if [[ -n "${public_subnets}" ]]; then
-            log WARNING "[AWS] Subnets auto-assigning public IPs (verify this is intentional):"
-            echo "${public_subnets}" | while read -r line; do log WARNING "  ${line}"; done
+            log WARNING "[AWS] Subnets that give every machine a public address: $(awk '{printf "%s%s (%s)", sep, $1, $2; sep = ", "}' <<< "${public_subnets}")"
             ((failed++))
         else
             log SUCCESS "[AWS] No subnets auto-assigning public IPs"
@@ -53,8 +51,11 @@ run_cloud_network() {
 
         # Check for unencrypted ELB listeners
         log INFO "[AWS] Checking load balancers for HTTP (unencrypted) listeners..."
+        # listeners are asked for one load balancer at a time. One that only sends the visitor on to HTTPS is as it should be
         local http_listeners
-        http_listeners=$(aws elbv2 describe-listeners --query 'Listeners[?Protocol==`HTTP`].[ListenerArn]' --output text 2>/dev/null) || true
+        http_listeners=$(aws elbv2 describe-load-balancers --query 'LoadBalancers[].LoadBalancerArn' --output text 2>/dev/null | tr '\t' '\n' | while read -r lb; do
+            [[ -n "${lb}" ]] && aws elbv2 describe-listeners --load-balancer-arn "${lb}" --query 'Listeners[?Protocol==`HTTP` && DefaultActions[0].Type!=`redirect`].ListenerArn' --output text 2>/dev/null
+        done) || true
         if [[ -z "${http_listeners}" ]]; then
             log SUCCESS "[AWS] No unencrypted HTTP listeners on load balancers"
             ((passed++))
@@ -77,5 +78,6 @@ run_cloud_network() {
         fi
     fi
 
+    refusals && ((failed++))
     summary "${passed}" "${failed}"
 }

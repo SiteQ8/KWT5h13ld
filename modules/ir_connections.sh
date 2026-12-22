@@ -15,8 +15,9 @@ run_ir_connections() {
     ss -s 2>/dev/null | while read -r line; do echo -e "    ${line}"; done
 
     log INFO ""
-    log INFO "Unusual outbound connections (non-standard ports):"
-    ss -tnp 2>/dev/null | awk '$4!~/:443$|:80$|:53$|:22$/ && $1=="ESTAB"' | while read -r line; do
+    # the usual port is on this side when somebody came in, and on the other side when this machine went out
+    log INFO "Connections with no usual port on either side:"
+    ss -tnp 2>/dev/null | awk '$1 == "ESTAB" && $4 !~ /:(443|80|53|22)$/ && $5 !~ /:(443|80|53|22)$/' | while read -r line; do
         echo -e "    ${YELLOW}${line}${NC}"
     done
 

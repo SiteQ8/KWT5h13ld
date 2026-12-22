@@ -1,0 +1,12 @@
+#!/usr/bin/bash
+case "$*" in
+    info*) ;;
+    "ps -q") printf 'c1f0a7\n9be221\n' ;;
+    "inspect --format {{.Name}} {{.Config.User}} c1f0a7") echo '/metrics ' ;;
+    "inspect --format {{.Name}} {{.Config.User}} 9be221") echo '/webroot nginx' ;;
+    "inspect --format {{.Name}} {{.HostConfig.Privileged}} "*) echo "/${!#} false" ;;
+    "ps --format "*) printf 'shop/metrics:latest\nshop/webroot:2.4\n' ;;
+    "images --format {{.Tag}}") printf 'latest\n2.4\n2.3\n' ;;
+    "images -f dangling=true -q") printf '77ab01\n' ;;
+    images*) printf 'REPOSITORY     TAG       SIZE      CREATED\nshop/metrics   latest    214MB     5 weeks ago\nshop/webroot   2.4       92MB      3 weeks ago\nshop/webroot   2.3       91MB      2 months ago\n' ;;
+esac

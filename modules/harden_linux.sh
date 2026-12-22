@@ -190,7 +190,7 @@ run_harden_linux() {
     fi
 
     # Root login path
-    if grep -q "^PermitRootLogin no" /etc/ssh/sshd_config 2>/dev/null; then
+    if root_ssh_off; then
         log SUCCESS "  Direct root SSH login is disabled"
         ((passed++))
     else
