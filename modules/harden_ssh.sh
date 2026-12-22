@@ -48,8 +48,8 @@ run_harden_ssh() {
     check_ssh_param "AllowAgentForwarding" "no" "Agent forwarding is off"
     check_ssh_param "AllowTcpForwarding" "no" "TCP forwarding is off"
     check_ssh_param "UsePAM" "yes" "PAM is used"
-    check_ssh_param "StrictModes" "yes" "File permissions are checked at sign in"
-    check_ssh_param "LogLevel" "verbose|info" "Sign ins are logged"
+    check_ssh_param "StrictModes" "yes" "File permissions are checked at sign-in"
+    check_ssh_param "LogLevel" "verbose|info" "Sign-ins are logged"
 
     # Check SSH key permissions
     local ssh_key_perms_ok=true

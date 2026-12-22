@@ -43,6 +43,11 @@ is "an old cipher by its name" look "Old ciphers are offered: 3des-cbc"
 sed -i 's/^permitrootlogin .*/permitrootlogin yes/' "${work}/root/usr/local/bin/sshd"; run harden-linux
 is "root is asked of the server, not of the file" look "Direct root SSH login may be permitted"
 
+# ---- a long list, with what is looked for at its beginning
+fresh; answers lsmod 'echo "squashfs 94208 3"; for i in {1..3000}; do echo "module_${i} 16384 0"; done'; run harden-kernel
+is "a loaded module is found in a long list" look "Module 'squashfs' is loaded, consider blacklisting"
+is "and one that is not there is not" pass "Module 'cramfs' is not loaded"
+
 # ---- the cloud
 fresh; run cloud-audit
 is "a bucket with no block" look "[AWS] S3 bucket 'shop-photos' has NO public access block"

@@ -78,7 +78,7 @@ run_net_tls() {
     done
 
     # Old and broken ciphers, tried over TLS 1.2 because 1.3 has none
-    if echo | openssl s_client -connect "${target}:${port}" -servername "${target}" -tls1_2 -cipher 'NULL:EXPORT:LOW:DES:RC4:MD5:@SECLEVEL=0' 2>/dev/null | grep -q "Cipher is [A-Z0-9]"; then
+    if echo | openssl s_client -connect "${target}:${port}" -servername "${target}" -tls1_2 -cipher 'NULL:EXPORT:LOW:DES:RC4:MD5:@SECLEVEL=0' 2>/dev/null | found "Cipher is [A-Z0-9]"; then
         log WARNING "The server accepts a weak cipher"
         ((failed++))
     else

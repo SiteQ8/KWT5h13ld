@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Sign in log. Sourced by kwt5h13ld.sh
+# Sign-in log. Sourced by kwt5h13ld.sh
 run_log_auth() {
-    title "Sign in log"
+    title "Sign-in log"
     local auth_log="/var/log/auth.log"
     [[ ! -f "${auth_log}" ]] && auth_log="/var/log/secure"
     [[ ! -f "${auth_log}" ]] && { log ERROR "Auth log not found"; return 1; }

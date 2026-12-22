@@ -10,7 +10,7 @@ run_harden_linux() {
     log INFO "Filesystem Configuration"
 
     # 1.1 Check /tmp mount
-    if mount | grep -q " /tmp "; then
+    if mount | found " /tmp "; then
         log SUCCESS "  /tmp is a separate partition"
         ((passed++))
     else
@@ -19,7 +19,7 @@ run_harden_linux() {
     fi
 
     # 1.2 Check noexec on /tmp
-    if mount | grep " /tmp " | grep -q "noexec"; then
+    if mount | grep " /tmp " | found "noexec"; then
         log SUCCESS "  /tmp has noexec option set"
         ((passed++))
     else
@@ -28,7 +28,7 @@ run_harden_linux() {
     fi
 
     # 1.3 Check /var mount
-    if mount | grep -q " /var "; then
+    if mount | found " /var "; then
         log SUCCESS "  /var is a separate partition"
         ((passed++))
     else

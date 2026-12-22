@@ -42,9 +42,9 @@ MODULES=(
     "Compliance|comply-iso27001|Signs of five ISO/IEC 27001:2022 controls on this machine"
     "Compliance|comply-pci|Signs of six PCI DSS v4.0.1 requirements on this machine"
     "Compliance|comply-password|Password age and length, quality module, lockout, empty passwords"
-    "Logs|log-auth|Failed sign ins and where they come from, root sessions, account changes"
+    "Logs|log-auth|Failed sign-ins and where they come from, root sessions, account changes"
     "Logs|log-syslog|Errors, full disks, processes killed for memory, crashes"
-    "Logs|log-audit|Failed calls, sign ins and access to sensitive files, from auditd"
+    "Logs|log-audit|Failed calls, sign-ins and access to sensitive files, from auditd"
     "Incident|ir-snapshot|Processes, connections, users, cron and firewall, saved to one file"
     "Incident|ir-processes|Programs deleted while they run, top consumers, hidden processes"
     "Incident|ir-connections|Connections, listeners and traffic to unusual ports"
@@ -115,6 +115,10 @@ iptables_filters() {
         $1 == "-A" && $2 !~ /^f2b-/ { for (i = 3; i < NF; i++) if ($i == "-j" || $i == "-g") { if ($(i + 1) ~ /^(DROP|REJECT)$/) drops[$2] = 1; else to[$2] = to[$2] " " $(i + 1) } }
         END { if (drops["INPUT"]) found = 1; n = split(to["INPUT"], t, " "); for (i = 1; i <= n; i++) if (drops[t[i]]) found = 1; exit !found }'
 }
+
+# Is it in what a command prints? `command | grep -q` leaves at the first match, the command then dies of a broken pipe, and
+# pipefail turns what was found into what was not. This one reads to the end
+found() { [[ "$(grep -c "$@")" -gt 0 ]]; }
 
 # the name of the firewall that filters what comes in, or nothing. ufw that is installed and switched off is none
 firewall_on() {

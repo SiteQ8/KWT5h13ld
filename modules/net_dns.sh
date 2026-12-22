@@ -18,7 +18,7 @@ run_net_dns() {
 
     # Check DNS resolution
     log INFO "Testing DNS resolution for ${target}..."
-    if dig +short "${target}" A 2>/dev/null | grep -q '.'; then
+    if dig +short "${target}" A 2>/dev/null | found '.'; then
         log SUCCESS "DNS resolution working for ${target}"
         ((passed++))
     else

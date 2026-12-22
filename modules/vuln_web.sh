@@ -24,7 +24,7 @@ run_vuln_web() {
 
     check_header() {
         local name="$1" desc="$2"
-        if echo "${headers}" | grep -qi "^${name}:"; then
+        if grep -qi "^${name}:" <<< "${headers}"; then
             local val
             val=$(echo "${headers}" | grep -i "^${name}:" | head -1 | cut -d: -f2- | xargs)
             log SUCCESS "${desc}: ${val}"
@@ -43,7 +43,7 @@ run_vuln_web() {
     check_header "Permissions-Policy" "Permissions-Policy"
 
     # Server header (should be hidden)
-    if echo "${headers}" | grep -qi "^Server:"; then
+    if grep -qi "^Server:" <<< "${headers}"; then
         local server_val
         server_val=$(echo "${headers}" | grep -i "^Server:" | head -1 | cut -d: -f2- | xargs)
         log WARNING "Server header exposed: ${server_val}"
@@ -54,7 +54,7 @@ run_vuln_web() {
     fi
 
     # X-Powered-By (should be hidden)
-    if echo "${headers}" | grep -qi "^X-Powered-By:"; then
+    if grep -qi "^X-Powered-By:" <<< "${headers}"; then
         log WARNING "X-Powered-By header exposed (technology disclosure)"
         ((failed++))
     else
@@ -66,7 +66,7 @@ run_vuln_web() {
     local cookies
     cookies=$(echo "${headers}" | grep -i "^Set-Cookie:")
     if [[ -n "${cookies}" ]]; then
-        if echo "${cookies}" | grep -qi "Secure" && echo "${cookies}" | grep -qi "HttpOnly"; then
+        if grep -qi "Secure" <<< "${cookies}" && grep -qi "HttpOnly" <<< "${cookies}"; then
             log SUCCESS "Cookies have Secure and HttpOnly flags"
             ((passed++))
         else

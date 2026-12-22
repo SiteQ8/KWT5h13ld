@@ -72,10 +72,10 @@ run_comply_cis() {
         dormant=$(comm -12 <("${last}" -b 45 2>/dev/null | awk 'NR>1 {print $1}' | sort) \
                            <(getent passwd | awk -F: '$3>=1000 && $7!~/(nologin|false)$/ {print $1}' | sort) | paste -sd' ' -)
         if [[ -z "${dormant}" ]]; then
-            log SUCCESS "  No account went 45 days without a sign in"
+            log SUCCESS "  No account went 45 days without a sign-in"
             ((passed++))
         else
-            log WARNING "  No sign in for 45 days, so see whether to disable: ${dormant}"
+            log WARNING "  No sign-in for 45 days, so see whether to disable: ${dormant}"
             ((failed++))
         fi
     else

@@ -26,10 +26,10 @@ run_comply_iso27001() {
     local banner
     banner=$(awk 'tolower($1) == "banner" {print $2; exit}' /etc/ssh/sshd_config 2>/dev/null)
     if grep -qiE 'authori[sz]ed|permission|monitored' /etc/issue /etc/issue.net "${banner:-/etc/issue}" 2>/dev/null; then
-        log SUCCESS "  A notice before sign in says who may use the system"
+        log SUCCESS "  A notice before sign-in says who may use the system"
         ((passed++))
     else
-        log WARNING "  No notice before sign in says that only authorized users may use the system"
+        log WARNING "  No notice before sign-in says that only authorized users may use the system"
         ((failed++))
     fi
 
@@ -45,7 +45,7 @@ run_comply_iso27001() {
 
     # A.8.24 Use of cryptography
     log INFO "A.8.24 Use of cryptography"
-    if lsblk -f 2>/dev/null | grep -q "crypto_LUKS"; then
+    if lsblk -f 2>/dev/null | found "crypto_LUKS"; then
         log SUCCESS "  A disk is encrypted with LUKS"
         ((passed++))
     else

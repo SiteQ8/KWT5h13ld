@@ -47,7 +47,7 @@ run_harden_kernel() {
     log INFO "Modules that are rarely needed"
     local dangerous_modules=("cramfs" "freevxfs" "jffs2" "hfs" "hfsplus" "squashfs" "udf" "dccp" "sctp" "rds" "tipc")
     for mod in "${dangerous_modules[@]}"; do
-        if lsmod 2>/dev/null | grep -q "^${mod}"; then
+        if lsmod 2>/dev/null | found "^${mod}[[:space:]]"; then
             log WARNING "  Module '${mod}' is loaded, consider blacklisting"
             ((failed++))
         else

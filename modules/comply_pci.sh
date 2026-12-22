@@ -20,7 +20,7 @@ run_comply_pci() {
     log INFO "Req 2: Secure Configurations"
     if ! check_dependency "ss"; then
         log INFO "  ss is not on this machine, so Telnet and rlogin were not looked for"
-    elif ss -tln 2>/dev/null | awk '{print $4}' | grep -qE ':(23|513)$'; then
+    elif ss -tln 2>/dev/null | awk '{print $4}' | found -E ':(23|513)$'; then
         log WARNING "  Telnet or rlogin is listening, and both send a password in clear text (2.2.7)"
         ((failed++))
     else
