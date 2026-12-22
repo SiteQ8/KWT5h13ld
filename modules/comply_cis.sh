@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# CIS Controls v8, signs on this machine. Sourced by kwt5h13ld.sh
+# CIS Controls v8.1, signs on this machine. Sourced by kwt5h13ld.sh
 
 run_comply_cis() {
-    title "CIS Controls v8, signs on this machine"
+    title "CIS Controls v8.1, signs on this machine"
     local passed=0 failed=0
 
-    # CIS Control 1: Inventory of Enterprise Assets
-    log INFO "CIS Control 1: Inventory of Enterprise Assets"
+    # CIS Control 1: Inventory and Control of Enterprise Assets
+    log INFO "CIS Control 1: Inventory and Control of Enterprise Assets"
     local hw_inv
     hw_inv=$(lshw -short 2>/dev/null || dmidecode -t system 2>/dev/null || echo "")
     if [[ -n "${hw_inv}" ]]; then
@@ -17,8 +17,8 @@ run_comply_cis() {
         ((failed++))
     fi
 
-    # CIS Control 2: Inventory of Software Assets
-    log INFO "CIS Control 2: Inventory of Software Assets"
+    # CIS Control 2: Inventory and Control of Software Assets
+    log INFO "CIS Control 2: Inventory and Control of Software Assets"
     local pkg_mgr=""
     check_dependency "dpkg" && pkg_mgr="dpkg -l"
     check_dependency "rpm" && pkg_mgr="rpm -qa"
@@ -49,8 +49,8 @@ run_comply_cis() {
         ((failed++))
     fi
 
-    # CIS Control 4: Secure Configuration
-    log INFO "CIS Control 4: Secure Configuration of Enterprise Assets"
+    # CIS Control 4: Secure Configuration of Enterprise Assets and Software
+    log INFO "CIS Control 4: Secure Configuration of Enterprise Assets and Software"
     local secure_configs=0
     grep -q "^PermitRootLogin no" /etc/ssh/sshd_config 2>/dev/null && ((secure_configs++))
     [[ $(sysctl -n kernel.randomize_va_space 2>/dev/null) == "2" ]] && ((secure_configs++))
@@ -63,16 +63,23 @@ run_comply_cis() {
         ((failed++))
     fi
 
-    # CIS Control 5: Account Management
+    # CIS Control 5: Account Management. Safeguard 5.3 disables an account after 45 days without use.
+    # Only accounts of people are counted: a number of 1000 or more and a shell that lets them in.
     log INFO "CIS Control 5: Account Management"
-    local inactive_users
-    inactive_users=$(lastlog 2>/dev/null | awk 'NR>1 && $2=="Never" {count++} END{print count+0}')
-    if [[ ${inactive_users} -le 5 ]]; then
-        log SUCCESS "  Inactive accounts within acceptable range (${inactive_users})"
-        ((passed++))
+    local last="lastlog" dormant
+    check_dependency "lastlog2" && last="lastlog2"
+    if check_dependency "${last}"; then
+        dormant=$(comm -12 <("${last}" -b 45 2>/dev/null | awk 'NR>1 {print $1}' | sort) \
+                           <(getent passwd | awk -F: '$3>=1000 && $7!~/(nologin|false)$/ {print $1}' | sort) | paste -sd' ' -)
+        if [[ -z "${dormant}" ]]; then
+            log SUCCESS "  No account went 45 days without a sign in"
+            ((passed++))
+        else
+            log WARNING "  No sign in for 45 days, so see whether to disable: ${dormant}"
+            ((failed++))
+        fi
     else
-        log WARNING "  ${inactive_users} accounts have never logged in, review for cleanup"
-        ((failed++))
+        log INFO "  lastlog is not on this machine, so unused accounts were not looked for"
     fi
 
     # CIS Control 6: Access Control Management
@@ -80,10 +87,10 @@ run_comply_cis() {
     local sudo_users
     sudo_users=$(cat /etc/sudoers.d/* 2>/dev/null | grep -c "^[^#]")
     local wheel_members
-    wheel_members=$(getent group sudo 2>/dev/null | cut -d: -f4 | tr ',' '\n' | wc -l)
-    log INFO "  Sudoers entries: ${sudo_users} | Sudo group members: ${wheel_members}"
+    wheel_members=$(getent group sudo wheel 2>/dev/null | cut -d: -f4 | tr ',' '\n' | grep -c .)
+    log INFO "  Sudoers entries: ${sudo_users} | Members of sudo and wheel: ${wheel_members}"
     if [[ ${wheel_members} -le 5 ]]; then
-        log SUCCESS "  Privileged access limited to ${wheel_members} users"
+        log SUCCESS "  Few accounts have privileged access: ${wheel_members}"
         ((passed++))
     else
         log WARNING "  ${wheel_members} users have sudo, review for least privilege"
@@ -100,8 +107,8 @@ run_comply_cis() {
         ((failed++))
     fi
 
-    # CIS Control 10: Anti-Malware Defenses
-    log INFO "CIS Control 10: Anti-Malware Defenses"
+    # CIS Control 10: Malware Defenses
+    log INFO "CIS Control 10: Malware Defenses"
     if check_dependency "clamscan" || check_dependency "clamd" || systemctl is-active clamav-daemon &>/dev/null 2>&1; then
         log SUCCESS "  Anti-malware (ClamAV) detected"
         ((passed++))

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# PCI DSS v4.0, signs on this machine. Sourced by kwt5h13ld.sh
+# PCI DSS v4.0.1, signs on this machine. Sourced by kwt5h13ld.sh
 run_comply_pci() {
-    title "PCI DSS v4.0, signs on this machine"
+    title "PCI DSS v4.0.1, signs on this machine"
     local passed=0 failed=0
 
     # Req 1: Network Security Controls
@@ -14,16 +14,16 @@ run_comply_pci() {
         ((failed++))
     fi
 
-    # Req 2: Secure Configurations
+    # Req 2: Secure Configurations. 2.2.7 encrypts administration over the network
     log INFO "Req 2: Secure Configurations"
-    local default_pass
-    default_pass=$(grep -c "^[^:]*::" /etc/shadow 2>/dev/null || true)
-    if [[ ${default_pass} -eq 0 ]]; then
-        log SUCCESS "  No default/empty passwords"
-        ((passed++))
-    else
-        log WARNING "  ${default_pass} accounts with empty passwords"
+    if ! check_dependency "ss"; then
+        log INFO "  ss is not on this machine, so Telnet and rlogin were not looked for"
+    elif ss -tln 2>/dev/null | awk '{print $4}' | grep -qE ':(23|513)$'; then
+        log WARNING "  Telnet or rlogin is listening, and both send a password in clear text (2.2.7)"
         ((failed++))
+    else
+        log SUCCESS "  Neither Telnet nor rlogin is listening (2.2.7)"
+        ((passed++))
     fi
 
     # Req 3: Protect Stored Account Data
@@ -50,13 +50,22 @@ run_comply_pci() {
 
     # Req 8: Identify Users and Authenticate
     log INFO "Req 8: User Identification & Authentication"
+    local empty_pass
+    empty_pass=$(grep -c "^[^:]*::" /etc/shadow 2>/dev/null || true)
+    if [[ ${empty_pass} -eq 0 ]]; then
+        log SUCCESS "  No account has an empty password (8.3.1)"
+        ((passed++))
+    else
+        log WARNING "  ${empty_pass} accounts have an empty password (8.3.1)"
+        ((failed++))
+    fi
     local max_days
     max_days=$(grep "^PASS_MAX_DAYS" /etc/login.defs 2>/dev/null | awk '{print $2}')
     if [[ "${max_days:-99999}" -le 90 ]]; then
         log SUCCESS "  Password expiry set: ${max_days} days"
         ((passed++))
     else
-        log WARNING "  Password expiry: ${max_days:-not set} (PCI DSS asks for 90 or less)"
+        log WARNING "  Password expiry: ${max_days:-not set} (8.3.9 asks for 90 days where a password is the only factor)"
         ((failed++))
     fi
 

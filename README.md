@@ -63,9 +63,9 @@ Report: reports/harden_linux_20261222_132513.txt
 | Weaknesses | `vuln-system` | Security updates, SUID files, files anyone can write, files with no owner |
 | | `vuln-web` | Six security headers, what the server says about itself, cookie flags |
 | | `vuln-deps` | Outdated packages, npm audit, pip-audit |
-| Compliance | `comply-cis` | Signs of eight CIS Controls v8 |
-| | `comply-iso27001` | Signs of ISO 27001 controls, by the numbers of the 2013 edition |
-| | `comply-pci` | Signs of six PCI DSS v4.0 requirements |
+| Compliance | `comply-cis` | Signs of eight CIS Controls v8.1 |
+| | `comply-iso27001` | Signs of five ISO/IEC 27001:2022 controls |
+| | `comply-pci` | Signs of six PCI DSS v4.0.1 requirements |
 | | `comply-password` | Password age and length, quality module, lockout, empty passwords |
 | Logs | `log-auth` | Failed sign ins and where they come from, root sessions, account changes |
 | | `log-syslog` | Errors, full disks, processes killed for memory, crashes |
@@ -113,11 +113,11 @@ Report: reports/harden_linux_20261222_132513.txt
 
 KWT5H13LD is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When the recommended settings of Linux or SSH change, the check is changed here and tried on a server first, and the command that worked then goes into the book. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The command that works here on a server is the one that goes into the book, and it is tried again whenever the recommended settings of Linux or SSH change. It adds:
 
 - The difference between a sign that a control is there and proof of compliance (chapter 4, Laws, Regulations, and Standards)
 - A working list for hardening a Linux server, with the command that checks each item (chapter 11, Security Architecture in Practice)
-- What to collect from a server in the first minutes of an incident (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+- The first things to save from a server when an incident begins (chapter 19, Security Operations, Threat Intelligence and Incident Response)
 
 <br clear="both">
 
@@ -127,17 +127,17 @@ Its information is used to update his textbook, [Cybersecurity in the Gulf](http
 
 <a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-أداة بسطر الأوامر تفحص خادم لينكس وشبكته وحساباته السحابية في 30 وحدة، وتكتب ما يحتاج إلى مراجعة دون أن تغير أي إعداد.
+أداة من سطر الأوامر تفحص خادم لينكس وشبكته وحساباته السحابية في 30 وحدة، وتكتب ما يحتاج إلى مراجعة دون أن تغير أي إعداد.
 
 أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-إذا تغيرت الإعدادات الموصى بها في لينكس أو SSH يعدل الفحص هنا ويجرب على خادم أولا، ثم ينقل الأمر الذي نجح إلى الكتاب.
+الأمر الذي ينجح هنا على خادم هو الذي ينقل إلى الكتاب، ويعاد تجريبه كلما تغيرت الإعدادات الموصى بها في لينكس أو SSH.
 
 - الفرق بين علامة على تطبيق الضابط ودليل على الالتزام به (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
 - قائمة عملية لتحصين خادم لينكس مع الأمر الذي يتحقق من كل بند (الفصل 8، أمن الأنظمة ونقاط النهاية)
-- ما يجمع من الخادم في الدقائق الأولى من الحادثة (الفصل 15، الاستجابة للحوادث والتحقيق الرقمي)
+- أول ما يحفظ من الخادم حين تبدأ الحادثة (الفصل 15، الاستجابة للحوادث والتحقيق الرقمي)
 
 <br clear="both">
 
