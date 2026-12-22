@@ -1,184 +1,149 @@
+<!-- logo -->
 <p align="center">
-  <img src="logo.png" alt="KWT5H13LD" width="200">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
+    <img src="about/logo.svg" height="84" alt="KWT5H13LD">
+  </picture>
 </p>
+<!-- /logo -->
 
-<h1 align="center">KWT5H13LD</h1>
-<h3 align="center">Kuwait Shield Security Toolkit</h3>
-<p align="center"><em>Guarding Kuwait's Cyber Gates</em></p>
+# KWT5H13LD
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-blue?style=flat-square" alt="Version">
-  <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License">
-  <img src="https://img.shields.io/badge/platform-Linux-lightgrey?style=flat-square" alt="Platform">
-  <img src="https://img.shields.io/badge/type-Blue%20Team-blue?style=flat-square" alt="Type">
-  <img src="https://img.shields.io/badge/made%20in-Kuwait%20🇰🇼-red?style=flat-square" alt="Kuwait">
-</p>
+KWT5H13LD, Kuwait Shield, checks a Linux server, its network and its cloud accounts from the command line. It has 30 modules. Each one reads the settings, says what is in order and what is worth a look, and writes a report. It changes no setting.
 
----
+It is written in Bash and uses the programs that are already on the server.
 
-**KWT5H13LD** is an open-source blue team security toolkit designed to protect, audit, and harden your infrastructure. One tool for everything — from cloud misconfiguration detection to incident response.
-
-Built by security practitioners for security practitioners. No fluff — just the tools you need.
-
----
-
-## Features
-
-**30+ Security Modules** organized into 9 categories with **200+ automated security checks** — all running on pure bash with zero external dependencies.
-
-### Cloud Security
-- **cloud-audit** — Audit cloud storage & service misconfigurations (AWS, Azure, GCP)
-- **cloud-iam** — Review IAM policies, roles & privilege escalation paths
-- **cloud-network** — Inspect cloud VPC, security groups & firewall rules
-
-### System Hardening
-- **harden-linux** — Linux CIS benchmark hardening assessment
-- **harden-ssh** — SSH configuration security audit
-- **harden-kernel** — Kernel parameter & sysctl security check
-- **harden-services** — Service enumeration & unnecessary service detection
-
-### Network Defense
-- **net-scan** — Network discovery & service enumeration
-- **net-firewall** — Firewall rule audit & gap analysis
-- **net-dns** — DNS security assessment (zone transfers, DNSSEC, SPF/DMARC)
-- **net-tls** — TLS/SSL certificate & cipher audit
-
-### Vulnerability Assessment
-- **vuln-system** — System vulnerability scan (CVE check, SUID/SGID)
-- **vuln-web** — Web application security headers & config check
-- **vuln-deps** — Dependency & package vulnerability audit
-
-### Compliance & Policy
-- **comply-cis** — CIS Controls v8 assessment
-- **comply-iso27001** — ISO 27001 control mapping check
-- **comply-pci** — PCI DSS v4.0 requirement validation
-- **comply-password** — Password policy audit
-
-### Log Analysis & Monitoring
-- **log-auth** — Authentication log analysis (brute force detection)
-- **log-syslog** — Syslog anomaly & pattern detection
-- **log-audit** — Auditd log review & suspicious activity flagging
-
-### Incident Response
-- **ir-snapshot** — System state snapshot for forensic baseline
-- **ir-processes** — Running process analysis & anomaly detection
-- **ir-connections** — Active network connection investigation
-- **ir-persistence** — Persistence mechanism detection (cron, systemd, profiles)
-
-### Container & Orchestration
-- **container-docker** — Docker security audit (CIS Docker Benchmark)
-- **container-k8s** — Kubernetes cluster security assessment
-- **container-images** — Container image vulnerability & config scan
-
-### Asset & Inventory
-- **asset-inventory** — System asset & software inventory collection
-- **asset-ports** — Port & service inventory mapping
-
----
-
-## Quick Start
+## Run it
 
 ```bash
-# Clone
 git clone https://github.com/SiteQ8/KWT5h13ld.git
+cd KWT5h13ld
+chmod +x kwt5h13ld.sh
 
-# Setup
-cd KWT5h13ld && chmod +x kwt5h13ld.sh
-
-# Run interactive menu
-sudo ./kwt5h13ld.sh
-
-# Or run a specific module
-./kwt5h13ld.sh harden-linux
-./kwt5h13ld.sh cloud-audit -f json
-./kwt5h13ld.sh net-tls -t example.com
-./kwt5h13ld.sh ir-snapshot -o /tmp/snapshot.txt
+sudo ./kwt5h13ld.sh                                # a menu
+sudo ./kwt5h13ld.sh harden-linux                   # one module
+./kwt5h13ld.sh net-tls -t server.example:443       # a server on the network
+sudo ./kwt5h13ld.sh comply-cis -f json -o cis.json # a report for another program
 ```
 
-## CLI Usage
-
 ```
-./kwt5h13ld.sh [MODULE] [OPTIONS]
+Linux hardening
 
-OPTIONS:
-  -o, --output FILE      Output report file path
-  -f, --format FORMAT    Report format: txt, json, html, csv
-  -t, --target HOST      Target host or IP
-  -v, --verbose          Enable verbose/debug output
-  -q, --quiet            Suppress banner
-  -h, --help             Show help
-  --no-color             Disable colored output
-```
+  look  /tmp is not a separate partition
+  pass  All world-writable directories have sticky bit
+  pass  System is up to date (apt)
+  look  Core dumps are not restricted
+  pass  ASLR is fully enabled (2)
+  pass  /etc/shadow permissions: 640
+  look  Direct root SSH login may be permitted
 
-## Web GUI
-
-KWT5H13LD includes a built-in web dashboard for module documentation:
-
-```bash
-./kwt5h13ld.sh gui
+13 of 21 passed, 61%
+Report: reports/harden_linux_20261222_132513.txt
 ```
 
-This starts a local web server on `http://localhost:8443` with an interactive guide to all modules.
+**pass** means the setting is as it should be. **look** means it may be a gap or a choice you made. **stop** means the module could not go on, and it says why.
 
-## Architecture
+`./kwt5h13ld.sh gui` opens a guide to the modules in the browser, and `./kwt5h13ld.sh health` lists the programs that are missing.
 
-```
-KWT5h13ld/
-├── kwt5h13ld.sh          # Main entry point
-├── modules/              # All security modules
-│   ├── cloud_audit.sh
-│   ├── cloud_iam.sh
-│   ├── cloud_network.sh
-│   ├── harden_linux.sh
-│   ├── harden_ssh.sh
-│   ├── harden_kernel.sh
-│   ├── harden_services.sh
-│   ├── net_scan.sh
-│   ├── net_firewall.sh
-│   ├── net_dns.sh
-│   ├── net_tls.sh
-│   ├── vuln_system.sh
-│   ├── vuln_web.sh
-│   ├── vuln_deps.sh
-│   ├── comply_cis.sh
-│   ├── comply_iso27001.sh
-│   ├── comply_pci.sh
-│   ├── comply_password.sh
-│   ├── log_auth.sh
-│   ├── log_syslog.sh
-│   ├── log_audit.sh
-│   ├── ir_snapshot.sh
-│   ├── ir_processes.sh
-│   ├── ir_connections.sh
-│   ├── ir_persistence.sh
-│   ├── container_docker.sh
-│   ├── container_k8s.sh
-│   ├── container_images.sh
-│   ├── asset_inventory.sh
-│   ├── asset_ports.sh
-│   └── report_gen.sh
-├── gui/                  # Web-based dashboard
-│   └── index.html
-├── config/               # Configuration files
-├── logs/                 # Runtime logs
-├── reports/              # Generated reports
-└── logo.png              # KWT5H13LD logo
-```
+## Modules
 
-## Author
+| | Command | What it looks at |
+|---|---|---|
+| Cloud | `cloud-audit` | Public buckets, open security groups, public databases, audit trail, disk encryption |
+| | `cloud-iam` | Root keys, users without MFA, policies that allow everything, old credentials |
+| | `cloud-network` | Flow logs, default security groups, public subnets, plain HTTP listeners |
+| Hardening | `harden-linux` | Partitions, updates, boot, network settings, file permissions, accounts |
+| | `harden-ssh` | 13 settings of the SSH server, host keys, ciphers, MACs, authorized_keys |
+| | `harden-kernel` | 16 kernel settings, 11 kernel modules that are rarely needed, the blacklist |
+| | `harden-services` | 15 services that are rarely needed, what listens, what runs as root |
+| Network | `net-scan` | Interfaces, known hosts and open services on a target or the local subnet |
+| | `net-firewall` | ufw, iptables and nftables, default policies, rules that allow everything |
+| | `net-dns` | DNSSEC, zone transfer, SPF, DMARC and CAA of a domain |
+| | `net-tls` | Certificate, key size, protocol versions and weak ciphers of a server |
+| Weaknesses | `vuln-system` | Security updates, SUID files, files anyone can write, files with no owner |
+| | `vuln-web` | Six security headers, what the server says about itself, cookie flags |
+| | `vuln-deps` | Outdated packages, npm audit, pip-audit |
+| Compliance | `comply-cis` | Signs of eight CIS Controls v8 |
+| | `comply-iso27001` | Signs of ISO 27001 controls, by the numbers of the 2013 edition |
+| | `comply-pci` | Signs of six PCI DSS v4.0 requirements |
+| | `comply-password` | Password age and length, quality module, lockout, empty passwords |
+| Logs | `log-auth` | Failed sign ins and where they come from, root sessions, account changes |
+| | `log-syslog` | Errors, full disks, processes killed for memory, crashes |
+| | `log-audit` | Failed calls, sign ins and access to sensitive files, from auditd |
+| Incident | `ir-snapshot` | Processes, connections, users, cron and firewall, saved to one file |
+| | `ir-processes` | Programs deleted while they run, top consumers, hidden processes |
+| | `ir-connections` | Connections, listeners and traffic to unusual ports |
+| | `ir-persistence` | Cron, new services, shell profiles, SSH keys, rc.local, LD_PRELOAD |
+| Containers | `container-docker` | Daemon settings, containers as root or privileged, socket permissions |
+| | `container-k8s` | Pods as root or privileged, network policies, cluster-admin bindings |
+| | `container-images` | Images tagged latest, leftovers, Trivy findings |
+| Inventory | `asset-inventory` | System, hardware, interfaces, packages and services |
+| | `asset-ports` | Listening ports, connections and the process behind each |
 
-**Ali AlEnezi** — KWT5H13LD Team
+`report` puts all the text reports of the folder on one HTML page.
 
-- GitHub: [@SiteQ8](https://github.com/SiteQ8)
-- Email: Site@hotmail.com
+## What it needs
+
+- Root for most modules. Without it files such as `/etc/shadow` stay closed, and the tool reminds you.
+- `aws`, `az` or `gcloud`, signed in, for the cloud modules. A read only role is enough, plus the right to create an IAM credential report on AWS.
+- `openssl`, `curl` and `dig` for the network checks, `nmap` for a full scan, `trivy` for known weaknesses in images.
+
+## Options
+
+| Option | |
+|---|---|
+| `-t`, `--target` | Server or domain, for `net-scan`, `net-dns`, `net-tls` and `vuln-web` |
+| `-o`, `--output` | Where to write the report. It goes to `reports/` if you leave this out |
+| `-f`, `--format` | `txt`, `csv` or `json` |
+| `-q`, `--quiet` | Leaves the heading out |
+| `--no-color` | Plain text |
+
+## Limits
+
+- The compliance modules look for a few signs on one machine. They show where to begin, and they do not measure compliance.
+- `comply-pci` finds any 13 to 16 digits in a row, and most of them are not card numbers.
+- `vuln-deps` asks the npm registry and PyPI about the packages it finds.
+- `ir-snapshot` saves the environment variables, which can carry passwords and keys. The file is readable by its owner only. Keep it safe.
+- `net-scan` without a target scans the local subnet. Scan only what you own or have permission to test.
+
+<!-- about -->
+## The author and the book
+
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+
+KWT5H13LD is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When the recommended settings of Linux or SSH change, the check is changed here and tried on a server first, and the command that worked then goes into the book. It adds:
+
+- The difference between a sign that a control is there and proof of compliance (chapter 4, Laws, Regulations, and Standards)
+- A working list for hardening a Linux server, with the command that checks each item (chapter 11, Security Architecture in Practice)
+- What to collect from a server in the first minutes of an incident (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+
+<br clear="both">
+
+<div dir="rtl">
+
+## عن الأداة والكتاب
+
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+
+أداة بسطر الأوامر تفحص خادم لينكس وشبكته وحساباته السحابية في 30 وحدة، وتكتب ما يحتاج إلى مراجعة دون أن تغير أي إعداد.
+
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+إذا تغيرت الإعدادات الموصى بها في لينكس أو SSH يعدل الفحص هنا ويجرب على خادم أولا، ثم ينقل الأمر الذي نجح إلى الكتاب.
+
+- الفرق بين علامة على تطبيق الضابط ودليل على الالتزام به (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
+- قائمة عملية لتحصين خادم لينكس مع الأمر الذي يتحقق من كل بند (الفصل 8، أمن الأنظمة ونقاط النهاية)
+- ما يجمع من الخادم في الدقائق الأولى من الحادثة (الفصل 15، الاستجابة للحوادث والتحقيق الرقمي)
+
+<br clear="both">
+
+</div>
+<!-- /about -->
 
 ## License
 
-MIT License — see [LICENSE](LICENSE) for details.
-
----
-
-<p align="center">
-  <strong>KWT5H13LD — Guarding Kuwait's Cyber Gates</strong><br>
-  <em>Open source. Made in Kuwait 🇰🇼</em>
-</p>
+MIT, see [LICENSE](LICENSE).
