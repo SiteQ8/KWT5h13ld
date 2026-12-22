@@ -1,17 +1,14 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
-    <img src="about/logo.svg" height="84" alt="KWT5H13LD">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="about/mark.svg" width="36" height="36" alt="" align="center"> KWT5H13LD
 
-# KWT5H13LD
+<!-- film -->
+![Ten seconds of KWT5H13LD: one command for a server, one for its certificate and one for its AWS account, and what each of them found](about/flow.gif)
 
-KWT5H13LD, Kuwait Shield, checks a Linux server, its network and its cloud accounts from the command line. It has 30 modules. Each one reads the settings, says what is in order and what is worth a look, and writes a report. It changes no setting.
+Checks a Linux server, its network and its cloud accounts, and changes nothing.
 
-It is written in Bash and uses the programs that are already on the server.
+**[How it works](https://github.3li.info/kwt5h13ld/)** | [بالعربية](#بالعربية)
+<!-- /film -->
+
+KWT5H13LD stands for Kuwait Shield. It has 30 modules. Each one says what is in order and what is worth a look, and leaves a report. It is written in Bash and uses the programs that are already on the server.
 
 ## Run it
 
@@ -115,37 +112,31 @@ sudo tests/run.sh
 They run the modules on a made-up server: the files of `tests/server` and commands that answer from saved text, among them an invented AWS account. Your machine is neither read nor changed.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-KWT5H13LD is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+My textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), takes three things from this tool: the working list for hardening a server in chapter 11, what to save first when an incident begins in chapter 19, and in chapter 4 the difference between a sign and a proof.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). The command that works here on a server is the one that goes into the book, and it is tried again whenever the recommended settings of Linux or SSH change. It adds:
-
-- The difference between a sign that a control is there and proof of compliance (chapter 4, Laws, Regulations, and Standards)
-- A working list for hardening a Linux server, with the command that checks each item (chapter 11, Security Architecture in Practice)
-- The first things to save from a server when an incident begins (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+KWT5H13LD is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+يفحص خادم لينكس وشبكته وحساباته السحابية ولا يغير فيها شيئا.
 
-أداة من سطر الأوامر تفحص خادم لينكس وشبكته وحساباته السحابية في 30 وحدة، وتكتب ما يحتاج إلى مراجعة دون أن تغير أي إعداد.
+**[شرحها](https://github.3li.info/kwt5h13ld/ar/)**
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+في كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) ثلاثة أشياء من هذه الأداة، هي قائمة تحصين الخادم في الفصل الثامن، وأول ما يحفظ حين تبدأ الحادثة في الفصل الخامس عشر، والفرق بين العلامة والدليل في الفصل الرابع.
 
-الأمر الذي ينجح هنا على خادم هو الذي ينقل إلى الكتاب، ويعاد تجريبه كلما تغيرت الإعدادات الموصى بها في لينكس أو SSH.
-
-- الفرق بين علامة على تطبيق الضابط ودليل على الالتزام به (الفصل 4، الحوكمة والسياسات والأطر والامتثال)
-- قائمة عملية لتحصين خادم لينكس مع الأمر الذي يتحقق من كل بند (الفصل 8، أمن الأنظمة ونقاط النهاية)
-- أول ما يحفظ من الخادم حين تبدأ الحادثة (الفصل 15، الاستجابة للحوادث والتحقيق الرقمي)
+&rlm;KWT5H13LD من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 

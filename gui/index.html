@@ -7,70 +7,154 @@
 <meta name="description" content="What each of the 30 modules of KWT5H13LD looks at, what it needs and how to run it.">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <style>
-@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('fonts/alexandria-latin-400.woff2') format('woff2'); }
-@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('fonts/alexandria-latin-600.woff2') format('woff2'); }
-:root { --ground: #f4f8fc; --paper: #ffffff; --line: #cfdbe9; --edge: #89a1bd; --ink: #10243c; --soft: #4b6079; --brand: #143c6b; --brand-soft: #c5d7ec; --on-brand: #ffffff; --accent: #2f7fd0; --pass: #1d6f52; --look: #855700; --sans: 'Alexandria', system-ui, sans-serif; --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace; }
+/* The same night market as the page about the tool: the numbers are the ones of the menu. */
+@font-face { font-family: 'Bungee'; font-weight: 400; font-display: swap; src: url('fonts/bungee-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Signika'; font-weight: 300 700; font-display: swap; src: url('fonts/signika-latin-wght-normal.woff2') format('woff2'); }
+:root { --night: #1a1e27; --deep: #10131a; --line: #394150; --text: #efe9da; --soft: #b4bccb; --lit: #ffe3a3; --blue: #1c4a86; --pass: #a9cf8e; --sans: Signika, system-ui, sans-serif; --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace; }
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1rem/1.65 var(--sans); }
+body { margin: 0; background: var(--night); color: var(--text); font: 400 1.0625rem/1.55 var(--sans); }
 h1, h2, p, pre, dl, dd { margin: 0; }
-h1, h2 { font-weight: 600; line-height: 1.35; }
-h1 { font-size: 1.25rem; }
-h2 { font-size: 1.25rem; }
-a { color: var(--accent); text-underline-offset: .28em; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.wrap { width: min(1120px, 100% - 2 * clamp(16px, 4vw, 40px)); margin-inline: auto; }
-.top { background: var(--brand); color: var(--on-brand); }
-.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; min-height: 84px; padding-block: 12px; }
-.brand { display: flex; align-items: center; gap: 14px; }
-.brand img { display: block; width: 52px; height: 52px; }
-.brand p { color: var(--brand-soft); font-size: .9375rem; }
-.top a { color: var(--brand-soft); }
-.start { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; padding-block: 40px 8px; }
-.start h2 { margin-bottom: 12px; }
-.start p { margin-top: 12px; color: var(--soft); }
-pre { padding: 16px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font: 400 .9375rem/1.75 var(--mono); overflow-x: auto; }
-pre b { font-weight: 600; } pre .p { color: var(--pass); } pre .l { color: var(--look); }
+h1, h2 { font-family: Bungee, Impact, sans-serif; font-weight: 400; line-height: 1.1; }
+a { color: inherit; text-underline-offset: .25em; }
+:focus-visible { outline: 3px solid var(--lit); outline-offset: 3px; }
+.wrap { width: min(1240px, 100% - 2 * clamp(16px, 4vw, 40px)); margin-inline: auto; }
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 36px; padding-block: 26px 22px; }
+.top h1 { font-size: clamp(2rem, 5.4vw, 3.6rem); line-height: .95; color: var(--lit); }
+.top p { color: var(--soft); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27.5rem); gap: 0 clamp(32px, 4vw, 60px); align-items: start; }
+.find { grid-column: 1 / -1; background: var(--lit); color: var(--night); padding: 16px 20px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.find label { font-weight: 600; font-size: 1.1875rem; }
+.find input { flex: 1 1 16rem; min-width: 0; height: 48px; padding: 0 14px; border: 2px solid var(--night); border-radius: 0; background: #fff; color: var(--night); font: 400 1.0625rem/1.3 var(--sans); }
+.find input::placeholder { color: #5d6472; opacity: 1; }
+.find :focus-visible { outline-color: var(--blue); }
+.group { padding-top: 34px; }
+.group h2 { background: var(--blue); color: #fff; font-size: 1.125rem; padding: 9px 14px 7px; }
+.note { margin-top: 10px; color: var(--soft); }
+#none { padding-top: 34px; margin: 0; }
+table { width: 100%; margin-top: 4px; border-collapse: collapse; }
+thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+td { padding: 13px 24px 13px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+td:first-child { width: 15.5rem; white-space: nowrap; }
+td:last-child { width: 14rem; padding-right: 0; color: var(--soft); }
+td:last-child:not(:empty)::before { content: 'Needs '; }
+td b { display: inline-block; min-width: 2.3rem; margin-right: 14px; padding: 5px 4px 3px; background: var(--blue); color: #fff; font: 400 1rem/1 Bungee, sans-serif; text-align: center; }
+code { font: 600 .9375rem/1.4 var(--mono); }
+td code { color: var(--lit); }
+.side h2 { font-size: 1.375rem; margin-bottom: 14px; }
+.side section { padding-top: 34px; }
+.side p { margin-top: 14px; color: var(--soft); }
+pre { padding: 15px 16px; border: 2px solid var(--line); background: var(--deep); font: 400 .875rem/1.75 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+pre span { display: block; } .run span { padding-left: 2ch; text-indent: -2ch; } pre .r { padding-left: 8ch; text-indent: -8ch; }
+pre b { font-weight: 700; } pre .p { color: var(--pass); } pre .l { color: var(--lit); }
 .words { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 20px; margin-top: 16px; }
-.words dt { font: 600 .9375rem/1.75 var(--mono); }
+.words dt { font: 700 .9375rem/1.75 var(--mono); }
+.words dt:nth-of-type(1) { color: var(--pass); } .words dt:nth-of-type(2) { color: var(--lit); }
 .words dd { color: var(--soft); }
-.find { padding-block: 32px 0; }
-.find label { display: block; margin-bottom: 6px; font-weight: 600; }
-.find input { width: min(420px, 100%); height: 48px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 6px; background: var(--paper); color: var(--ink); font: 400 1rem/1.3 var(--sans); }
-.group { padding-top: 36px; }
-.note { margin-top: 4px; color: var(--soft); }
-table { width: 100%; margin-top: 12px; border-collapse: collapse; }
-th { padding: 8px 24px 8px 0; border-bottom: 1px solid var(--edge); color: var(--soft); font-weight: 400; font-size: .9375rem; text-align: left; }
-td { padding: 12px 24px 12px 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
-td:first-child { width: 12rem; } td:last-child, th:last-child { width: 17rem; padding-right: 0; } td:last-child { color: var(--soft); }
-code { font-family: var(--mono); font-size: .9375rem; font-weight: 600; }
-.foot { margin-top: 48px; padding-block: 24px 40px; border-top: 1px solid var(--line); color: var(--soft); font-size: .9375rem; }
+.foot { margin-top: 56px; padding-block: 24px 44px; border-top: 2px solid var(--line); color: var(--soft); }
 [hidden] { display: none !important; }
+@media (max-width: 1080px) { .cols { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
-  .start { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
-  thead { display: none; }
-  tr { display: block; padding-block: 12px; border-bottom: 1px solid var(--line); }
+  tr { display: block; padding-block: 14px; border-bottom: 1px solid var(--line); }
   td, td:first-child, td:last-child { display: block; width: auto; padding: 0; border: 0; }
-  td:last-child:not(:empty)::before { content: 'Needs '; }
+  td + td { margin-top: 5px; }
+  td b { margin-right: 12px; }
 }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <div class="brand"><img src="mark.svg" width="52" height="52" alt=""><div><h1>KWT5H13LD</h1><p>Guide to the 30 modules</p></div></div>
-    <a href="https://github.com/SiteQ8/KWT5h13ld">Code on GitHub</a>
+<header class="wrap top"><h1>KWT5H13LD</h1><p>Thirty modules that read a server and change nothing. <a href="https://github.com/SiteQ8/KWT5h13ld">Code on GitHub</a></p></header>
+<main class="wrap cols">
+  <div class="find">
+    <label for="q">Find a module</label>
+    <input type="search" id="q" placeholder="ssh, docker, password" autocomplete="off">
   </div>
-</header>
-<main class="wrap">
-  <div class="start">
+  <div class="list">
+    <section class="group">
+      <h2>Cloud accounts</h2>
+      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
+        <tr><td><b>1</b><code>cloud-audit</code></td><td>Public buckets, open security groups, public databases, audit trail, disk encryption</td><td>aws, az or gcloud signed in, jq</td></tr>
+        <tr><td><b>2</b><code>cloud-iam</code></td><td>Root keys, users without MFA, policies that allow everything, old credentials</td><td>aws or az signed in, jq</td></tr>
+        <tr><td><b>3</b><code>cloud-network</code></td><td>Flow logs, default security groups, public subnets, plain HTTP listeners</td><td>aws or az signed in</td></tr>
+      </tbody></table>
+    </section>
+    <section class="group">
+      <h2>Hardening of a server</h2>
+      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
+        <tr><td><b>4</b><code>harden-linux</code></td><td>Partitions, updates, boot, network settings, file permissions, accounts</td><td>root</td></tr>
+        <tr><td><b>5</b><code>harden-ssh</code></td><td>13 settings of the SSH server, host keys, ciphers, MACs, authorized_keys</td><td>root</td></tr>
+        <tr><td><b>6</b><code>harden-kernel</code></td><td>16 kernel settings, 11 modules that are rarely needed, the blacklist</td><td></td></tr>
+        <tr><td><b>7</b><code>harden-services</code></td><td>15 services that are rarely needed, what listens, what runs as root</td><td>systemd, root</td></tr>
+      </tbody></table>
+    </section>
+    <section class="group">
+      <h2>Network</h2>
+      <p class="note">Scan only what you own or have permission to test.</p>
+      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
+        <tr><td><b>8</b><code>net-scan</code></td><td>Interfaces, known hosts and open services on a target or the local subnet</td><td>nmap for the full scan, target or local subnet</td></tr>
+        <tr><td><b>9</b><code>net-firewall</code></td><td>ufw, iptables and nftables, default policies, rules that allow everything</td><td>root</td></tr>
+        <tr><td><b>10</b><code>net-dns</code></td><td>DNSSEC, zone transfer, SPF, DMARC and CAA of a domain</td><td>dig, a domain in -t</td></tr>
+        <tr><td><b>11</b><code>net-tls</code></td><td>Certificate, key size, protocol versions and weak ciphers of a server</td><td>openssl, a server in -t</td></tr>
+      </tbody></table>
+    </section>
+    <section class="group">
+      <h2>Weaknesses</h2>
+      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
+        <tr><td><b>12</b><code>vuln-system</code></td><td>Security updates, SUID files, files anyone can write, files with no owner</td><td>root</td></tr>
+        <tr><td><b>13</b><code>vuln-web</code></td><td>Six security headers, what the server says about itself, cookie flags</td><td>curl, a site in -t</td></tr>
+        <tr><td><b>14</b><code>vuln-deps</code></td><td>Outdated packages, npm audit, pip-audit</td><td>npm and pip-audit, if you use them</td></tr>
+      </tbody></table>
+    </section>
+    <section class="group">
+      <h2>Compliance</h2>
+      <p class="note">These look for a few signs on one machine. They show where to begin, and they do not measure compliance.</p>
+      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
+        <tr><td><b>15</b><code>comply-cis</code></td><td>Signs of eight CIS Controls v8.1 on this machine</td><td>root</td></tr>
+        <tr><td><b>16</b><code>comply-iso27001</code></td><td>Signs of five ISO/IEC 27001:2022 controls on this machine</td><td>root</td></tr>
+        <tr><td><b>17</b><code>comply-pci</code></td><td>Signs of six PCI DSS v4.0.1 requirements on this machine</td><td>root</td></tr>
+        <tr><td><b>18</b><code>comply-password</code></td><td>Password age and length, quality module, lockout, empty passwords</td><td>root</td></tr>
+      </tbody></table>
+    </section>
+    <section class="group">
+      <h2>Logs</h2>
+      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
+        <tr><td><b>19</b><code>log-auth</code></td><td>Failed sign-ins and where they come from, root sessions, account changes</td><td>root</td></tr>
+        <tr><td><b>20</b><code>log-syslog</code></td><td>Errors, full disks, processes killed for memory, crashes</td><td>root</td></tr>
+        <tr><td><b>21</b><code>log-audit</code></td><td>Failed calls, sign-ins and access to sensitive files, from auditd</td><td>auditd, root</td></tr>
+      </tbody></table>
+    </section>
+    <section class="group">
+      <h2>Incident response</h2>
+      <p class="note">Run the snapshot first, before anything changes on the machine.</p>
+      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
+        <tr><td><b>22</b><code>ir-snapshot</code></td><td>Processes, connections, users, cron and firewall, saved to one file</td><td>root</td></tr>
+        <tr><td><b>23</b><code>ir-processes</code></td><td>Programs deleted while they run, top consumers, hidden processes</td><td>root</td></tr>
+        <tr><td><b>24</b><code>ir-connections</code></td><td>Connections, listeners and traffic to unusual ports</td><td>root</td></tr>
+        <tr><td><b>25</b><code>ir-persistence</code></td><td>Cron, new services, shell profiles, SSH keys, rc.local, LD_PRELOAD</td><td>root</td></tr>
+      </tbody></table>
+    </section>
+    <section class="group">
+      <h2>Containers</h2>
+      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
+        <tr><td><b>26</b><code>container-docker</code></td><td>Daemon settings, containers as root or privileged, socket permissions</td><td>docker, trivy for weaknesses</td></tr>
+        <tr><td><b>27</b><code>container-k8s</code></td><td>Pods as root or privileged, network policies, cluster-admin bindings</td><td>kubectl signed in</td></tr>
+        <tr><td><b>28</b><code>container-images</code></td><td>Images tagged latest, leftovers, Trivy findings</td><td>docker, trivy for weaknesses</td></tr>
+      </tbody></table>
+    </section>
+    <section class="group">
+      <h2>Inventory</h2>
+      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
+        <tr><td><b>29</b><code>asset-inventory</code></td><td>System, hardware, interfaces, packages and services</td><td></td></tr>
+        <tr><td><b>30</b><code>asset-ports</code></td><td>Listening ports, connections and the process behind each</td><td>root</td></tr>
+      </tbody></table>
+    </section>
+    <p class="note" id="none" hidden>No module matches.</p>
+  </div>
+  <div class="side">
     <section>
       <h2>Run a module</h2>
-<pre>sudo ./kwt5h13ld.sh harden-linux
-./kwt5h13ld.sh net-tls -t server.example:443
-./kwt5h13ld.sh comply-cis -f json -o cis.json
-./kwt5h13ld.sh</pre>
-      <p>With no module it opens a menu. Most modules need root, and the tool reminds you when it runs without it.</p>
+<pre class="run"><span>sudo ./kwt5h13ld.sh harden-linux</span><span>./kwt5h13ld.sh net-tls -t server.example:443</span><span>./kwt5h13ld.sh comply-cis -f json -o cis.json</span><span>./kwt5h13ld.sh</span></pre>
+      <p>With no module it opens a menu, and the numbers here are the numbers there. Most modules need root, and the tool reminds you when it runs without it.</p>
       <dl class="words">
         <dt>pass</dt><dd>The setting is as it should be</dd>
         <dt>look</dt><dd>Worth a look: it may be a gap, or a choice you made</dd>
@@ -79,105 +163,12 @@ code { font-family: var(--mono); font-size: .9375rem; font-weight: 600; }
     </section>
     <section>
       <h2>What the answer looks like</h2>
-<pre>Linux hardening
-
-  <b class="l">look</b>  /tmp is not a separate partition
-  <b class="p">pass</b>  All world-writable directories have sticky bit
-  <b class="p">pass</b>  System is up to date (apt)
-  <b class="l">look</b>  Core dumps are not restricted
-  <b class="p">pass</b>  ASLR is fully enabled (2)
-  <b class="p">pass</b>  /etc/shadow permissions: 640
-  <b class="l">look</b>  Direct root SSH login may be permitted
-
-13 of 21 passed, 61%</pre>
+<pre><span>Linux hardening</span><span> </span><span class="r">  <b class="l">look</b>  /tmp is not a separate partition</span><span class="r">  <b class="p">pass</b>  All world-writable directories have sticky bit</span><span class="r">  <b class="p">pass</b>  System is up to date (apt)</span><span class="r">  <b class="l">look</b>  Core dumps are not restricted</span><span class="r">  <b class="p">pass</b>  ASLR is fully enabled (2)</span><span class="r">  <b class="p">pass</b>  /etc/shadow permissions: 640</span><span class="r">  <b class="l">look</b>  Direct root SSH login may be permitted</span><span> </span><span>13 of 21 passed, 61%</span></pre>
       <p>Part of a run on a test machine. The whole of it goes to a file in <code>reports/</code>.</p>
     </section>
   </div>
-  <div class="find">
-    <label for="q">Find a module</label>
-    <input type="search" id="q" placeholder="ssh, docker, password" autocomplete="off">
-  </div>
-    <section class="group">
-      <h2>Cloud accounts</h2>
-      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
-        <tr><td><code>cloud-audit</code></td><td>Public buckets, open security groups, public databases, audit trail, disk encryption</td><td>aws, az or gcloud signed in, jq</td></tr>
-        <tr><td><code>cloud-iam</code></td><td>Root keys, users without MFA, policies that allow everything, old credentials</td><td>aws or az signed in, jq</td></tr>
-        <tr><td><code>cloud-network</code></td><td>Flow logs, default security groups, public subnets, plain HTTP listeners</td><td>aws or az signed in</td></tr>
-      </tbody></table>
-    </section>
-    <section class="group">
-      <h2>Hardening of a server</h2>
-      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
-        <tr><td><code>harden-linux</code></td><td>Partitions, updates, boot, network settings, file permissions, accounts</td><td>root</td></tr>
-        <tr><td><code>harden-ssh</code></td><td>13 settings of the SSH server, host keys, ciphers, MACs, authorized_keys</td><td>root</td></tr>
-        <tr><td><code>harden-kernel</code></td><td>16 kernel settings, 11 modules that are rarely needed, the blacklist</td><td></td></tr>
-        <tr><td><code>harden-services</code></td><td>15 services that are rarely needed, what listens, what runs as root</td><td>systemd, root</td></tr>
-      </tbody></table>
-    </section>
-    <section class="group">
-      <h2>Network</h2>
-      <p class="note">Scan only what you own or have permission to test.</p>
-      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
-        <tr><td><code>net-scan</code></td><td>Interfaces, known hosts and open services on a target or the local subnet</td><td>nmap for the full scan, target or local subnet</td></tr>
-        <tr><td><code>net-firewall</code></td><td>ufw, iptables and nftables, default policies, rules that allow everything</td><td>root</td></tr>
-        <tr><td><code>net-dns</code></td><td>DNSSEC, zone transfer, SPF, DMARC and CAA of a domain</td><td>dig, a domain in -t</td></tr>
-        <tr><td><code>net-tls</code></td><td>Certificate, key size, protocol versions and weak ciphers of a server</td><td>openssl, a server in -t</td></tr>
-      </tbody></table>
-    </section>
-    <section class="group">
-      <h2>Weaknesses</h2>
-      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
-        <tr><td><code>vuln-system</code></td><td>Security updates, SUID files, files anyone can write, files with no owner</td><td>root</td></tr>
-        <tr><td><code>vuln-web</code></td><td>Six security headers, what the server says about itself, cookie flags</td><td>curl, a site in -t</td></tr>
-        <tr><td><code>vuln-deps</code></td><td>Outdated packages, npm audit, pip-audit</td><td>npm and pip-audit, if you use them</td></tr>
-      </tbody></table>
-    </section>
-    <section class="group">
-      <h2>Compliance</h2>
-      <p class="note">These look for a few signs on one machine. They show where to begin, and they do not measure compliance.</p>
-      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
-        <tr><td><code>comply-cis</code></td><td>Signs of eight CIS Controls v8.1 on this machine</td><td>root</td></tr>
-        <tr><td><code>comply-iso27001</code></td><td>Signs of five ISO/IEC 27001:2022 controls on this machine</td><td>root</td></tr>
-        <tr><td><code>comply-pci</code></td><td>Signs of six PCI DSS v4.0.1 requirements on this machine</td><td>root</td></tr>
-        <tr><td><code>comply-password</code></td><td>Password age and length, quality module, lockout, empty passwords</td><td>root</td></tr>
-      </tbody></table>
-    </section>
-    <section class="group">
-      <h2>Logs</h2>
-      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
-        <tr><td><code>log-auth</code></td><td>Failed sign ins and where they come from, root sessions, account changes</td><td>root</td></tr>
-        <tr><td><code>log-syslog</code></td><td>Errors, full disks, processes killed for memory, crashes</td><td>root</td></tr>
-        <tr><td><code>log-audit</code></td><td>Failed calls, sign ins and access to sensitive files, from auditd</td><td>auditd, root</td></tr>
-      </tbody></table>
-    </section>
-    <section class="group">
-      <h2>Incident response</h2>
-      <p class="note">Run the snapshot first, before anything changes on the machine.</p>
-      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
-        <tr><td><code>ir-snapshot</code></td><td>Processes, connections, users, cron and firewall, saved to one file</td><td>root</td></tr>
-        <tr><td><code>ir-processes</code></td><td>Programs deleted while they run, top consumers, hidden processes</td><td>root</td></tr>
-        <tr><td><code>ir-connections</code></td><td>Connections, listeners and traffic to unusual ports</td><td>root</td></tr>
-        <tr><td><code>ir-persistence</code></td><td>Cron, new services, shell profiles, SSH keys, rc.local, LD_PRELOAD</td><td>root</td></tr>
-      </tbody></table>
-    </section>
-    <section class="group">
-      <h2>Containers</h2>
-      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
-        <tr><td><code>container-docker</code></td><td>Daemon settings, containers as root or privileged, socket permissions</td><td>docker, trivy for weaknesses</td></tr>
-        <tr><td><code>container-k8s</code></td><td>Pods as root or privileged, network policies, cluster-admin bindings</td><td>kubectl signed in</td></tr>
-        <tr><td><code>container-images</code></td><td>Images tagged latest, leftovers, Trivy findings</td><td>docker, trivy for weaknesses</td></tr>
-      </tbody></table>
-    </section>
-    <section class="group">
-      <h2>Inventory</h2>
-      <table><thead><tr><th scope="col">Command</th><th scope="col">What it looks at</th><th scope="col">Needs</th></tr></thead><tbody>
-        <tr><td><code>asset-inventory</code></td><td>System, hardware, interfaces, packages and services</td><td></td></tr>
-        <tr><td><code>asset-ports</code></td><td>Listening ports, connections and the process behind each</td><td>root</td></tr>
-      </tbody></table>
-    </section>
-  <p class="note" id="none" hidden>No module matches.</p>
 </main>
-<footer class="wrap foot"><p>KWT5H13LD is by Ali AlEnezi, under the MIT licence. It reads and reports, and changes no setting.</p></footer>
+<footer class="wrap foot"><p>KWT5H13LD is the work of Ali AlEnezi, under the MIT licence.</p></footer>
 <script>
 document.getElementById('q').addEventListener('input', function () {
   var q = this.value.trim().toLowerCase(), any = false;
