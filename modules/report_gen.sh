@@ -16,12 +16,12 @@ run_report_gen() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KWT5H13LD report</title>
 <style>
-body { max-width: 60rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; background: #f5f8fc; color: #10233a; font: 1rem/1.6 system-ui, sans-serif; }
-h1 { margin: 0; font-size: 1.75rem; }
-h2 { margin: 2.5rem 0 .5rem; font-size: 1.2rem; }
-p { margin: .25rem 0; color: #4c6077; }
-pre { margin: 0; padding: 1rem 1.25rem; border: 1px solid #cfdae8; border-radius: 6px; background: #fff; font: .9375rem/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-@media print { body { background: #fff; padding: 0; } pre { border: 0; padding: 0; } }
+body { max-width: 60rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; background: #fff; color: #10161c; font: 1rem/1.6 system-ui, sans-serif; }
+h1 { margin: 0 0 .5rem; font-size: 1.75rem; }
+h2 { margin: 2.5rem 0 .75rem; padding-top: .75rem; border-top: 1px solid #10161c; font-size: 1.2rem; }
+p { margin: .25rem 0; color: #47535f; }
+pre { margin: 0; padding: 1rem 1.25rem; background: #f2f5f7; font: .9375rem/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print { body { padding: 0; } pre { padding: 0; background: #fff; } }
 </style>
 </head>
 <body>
